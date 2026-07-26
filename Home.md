@@ -1,29 +1,66 @@
-Installer bash con raccolta input guidata per **Odoo 16 / 17 / 18 / 19** su Ubuntu ≥ 22.04 e Debian ≥ 11.  
-Gestisce dipendenze di sistema, PostgreSQL, virtualenv Python, servizio systemd e (opzionale) Nginx come reverse proxy.
+Installer per **Odoo 16 / 17 / 18 / 19** su Ubuntu ≥ 22.04 e Debian ≥ 11, scritto in **Rust**, con
+**rollback transazionale**:
+
+> **O l'installazione riesce completamente, o il sistema torna esattamente com'era prima.**
+
+Configura utente di sistema, dipendenze, PostgreSQL, sorgenti Odoo, virtualenv, config, servizio systemd
+e (opzionale) Nginx — e se un passo fallisce, annulla tutto ciò che ha fatto senza toccare le risorse
+che c'erano già.
 
 ---
 
-## Requisiti
+## Da dove iniziare
 
-| Requisito | Dettaglio |
-|-----------|-----------|
-| OS | Ubuntu ≥ 22.04 **o** Debian ≥ 11 |
-| Utente | utente normale con accesso `sudo` (non login diretto come root) |
-| Disk | ≥ 5 GB liberi |
-| Porte | 8069 (Odoo) libera; 80/443 se si usa Nginx |
+| Sei… | Vai a |
+|------|-------|
+| 🌱 **Nuovo / stagista, primo uso** | **[Guida rapida (primo uso)](Guida-rapida-(primo-uso))** |
+| 🛠️ **Sviluppatore / CI** | **[Uso non-interattivo e CI](Uso-non-interattivo-e-CI)** · **[Sviluppo e contribuire](Sviluppo-e-contribuire)** |
+| 📦 **Installazione per un cliente** | **[Installazione per clienti](Installazione-per-clienti)** |
+
+La cosa che distingue questo installer è **cosa garantisce quando qualcosa va storto** →
+**[Il modello di rollback](Modello-di-rollback)**.
 
 ---
 
-## Installazione rapida
+## Riferimenti rapidi
 
-```bash
-# 1. Clona il repository
-git clone https://github.com/Omisen/auto-installer-odoo.git
-cd auto-installer-odoo
+- **[Riferimento CLI](Riferimento-CLI)** — ogni flag, con default.
+- **[Riferimento `.env`](Riferimento-.env)** — chiavi di configurazione.
+- **[Cosa fa, step per step](#cosa-fa-step-per-step)** — la sequenza (link sotto).
+- **[Verifica e troubleshooting](Verifica-e-troubleshooting)** — è partito? cosa fare se no.
+- **[Sicurezza](Sicurezza)** — password admin, checksum wkhtmltopdf, privilegio minimo.
+- **[Storia](Storia)** — l'installer era in bash fino ai tag `v1.x`.
 
-# 2. Rendi eseguibile lo script
-chmod +x installer.sh
+---
 
-# 3. Avvia l'installazione (utente normale con sudo)
-sudo ./installer.sh
-```
+## Cosa lo distingue
+
+- **Rollback chirurgico verificato** — provato con test end-to-end, non solo promesso.
+- **Binario unico, senza runtime** — un eseguibile nativo; git/apt/psql/venv restano comandi esterni.
+- **Idempotente** — rileva ciò che esiste già e non lo ricrea.
+- **Un flusso, due modi** — guidato (interattivo) o non-interattivo (`--config`/flag/CI).
+
+---
+
+<a id="cosa-fa-step-per-step"></a>
+## Cosa fa, step per step (dettaglio tecnico)
+
+Ogni step registra uno *snapshot* prima di mutare ed espone un *undo*. In ordine di esecuzione:
+
+**Fondamenta** · [Motore (trait Step, PreState, rollback)](0.-Motore-%7C-trait-Step,-PreState,-rollback) ·
+[Config (CLI, .env, cascata)](0.1-Config-%7C-CLI,-.env-dichiarativo,-cascata) ·
+[Preflight checks](1.-Checks-%7C-Controlli-prerequisiti-(sudo,-OS,-porte,-disco))
+
+**Step** · [PrepareOptRoot](1.1-Step-%7C-PrepareOptRoot) ·
+[CreateOdooUser](1.2-Step-%7C-CreateOdooUser) · [SetupLogDir](1.3-Step-%7C-SetupLogDir) ·
+[AptPackages (delta)](1.4-Step-%7C-AptPackages-(pattern-delta)) ·
+[InstallWkhtmltopdf](1.5-Step-%7C-InstallWkhtmltopdf) · [SetupPostgres](1.6-Step-%7C-SetupPostgres) ·
+[CreateDbRole](1.7-Step-%7C-CreateDbRole) · [CreateDatabase](1.8-Step-%7C-CreateDatabase) ·
+[CloneOdooRepo](1.9-Step-%7C-CloneOdooRepo) · [CreateVirtualenv](1.10-Step-%7C-CreateVirtualenv) ·
+[InstallPythonRequirements](1.11-Step-%7C-InstallPythonRequirements) ·
+[GenerateConfig](1.12-Step-%7C-GenerateConfig) ·
+[InitializeOdooDatabase](1.13-Step-%7C-InitializeOdooDatabase) ·
+[SetupSystemd](1.14-Step-%7C-SetupSystemd) · [Nginx (5 sotto-step)](1.15-Step-%7C-Nginx-(5-sotto-step)) ·
+[WriteControlScript + PatchBashrc](1.16-Step-%7C-WriteControlScript-+-PatchBashrc)
+
+**Trasversali** · [UI + dry-run](2.-UI-+-dry-run) · [Rollback e2e + hardening](3.-Rollback-e2e-+-hardening)
