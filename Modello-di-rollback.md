@@ -13,6 +13,12 @@
 Niente stati intermedi sporchi. Se il passo 12 fallisce, i passi 1–11 vengono **annullati**, uno alla
 volta, in ordine inverso.
 
+> **Il limite, detto chiaro.** Il rollback avviene **durante l'esecuzione**: è l'installer stesso che,
+> vedendo fallire un passo, torna indietro. Se invece il processo viene **ucciso brutalmente**
+> (`kill -9`, crash, mancanza di corrente), non fa in tempo a ripulire: gli artefatti a metà restano e
+> vanno rimossi a mano. Riprendere o annullare un'installazione interrotta così, in un'esecuzione
+> successiva, **non è ancora possibile** — è la prossima cosa in lista.
+
 ## Come funziona (in breve)
 
 Ogni passo, **prima di modificare qualcosa**, si annota se ciò che sta per creare **esisteva già**:
@@ -36,6 +42,11 @@ rollback: potrebbe contenere dati reali. Rimuove solo i database che ha creato l
 Inizializzare lo schema Odoo dentro un database preesistente non è annullabile in modo pulito, quindi
 l'installer **rifiuta** di farlo: si ferma con un messaggio chiaro e ti chiede di usare un nome diverso o
 un DB vuoto creato da lui. (È l'unica "protezione che blocca" — è voluto.)
+
+Il messaggio ricorda anche il caso più frequente: quel database può essere il **residuo di una tua
+installazione precedente interrotta**, non un DB di produzione. In quel caso rimuovilo a mano
+(`sudo -u postgres dropdb <nome>`) o scegli un nome diverso. L'installer non può ancora distinguere i due
+casi da solo — lo farà il comando `rollback`, in arrivo.
 
 ### 3. Non altera i tuoi file senza poterli ripristinare
 > **Il tuo `~/.bashrc` con i tuoi alias?** Torna **byte per byte** com'era.

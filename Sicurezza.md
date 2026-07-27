@@ -16,12 +16,14 @@ ufficiale **non pubblica checksum né firme** per i `.deb` (solo il tag git è f
 un **pinning manuale TOFU** (trust-on-first-use): pin generati una volta da fonte fidata (HTTPS
 ufficiale), poi ogni download è verificato contro quel pin.
 
-> **I pin non sono precaricati.** Finché non li inserisci, la verifica *fail-closed* **rifiuta**
-> l'installazione — comportamento onesto, mai bypassato. Vanno popolati **prima del primo uso reale**.
+> **I pin sono precaricati** per i tre `.deb` amd64 della release `0.12.6.1-3` (`jammy`, `bullseye`,
+> `bookworm`), generati scaricando i `.deb` via HTTPS dalla release ufficiale. Se il download non
+> corrisponde al pin — o se un suffisso non ha pin — la verifica *fail-closed* **rifiuta**
+> l'installazione: comportamento mai bypassato.
 
-Procedura:
+Procedura per **rigenerarli** (serve solo cambiando la versione pinnata):
 ```bash
-for cn in jammy focal bookworm bullseye; do
+for cn in jammy bullseye bookworm; do
   url="https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.${cn}_amd64.deb"
   echo -n "$cn = "; curl -fsSL "$url" | sha256sum | cut -d' ' -f1
 done
