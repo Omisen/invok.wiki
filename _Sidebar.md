@@ -32,6 +32,7 @@
 - [1.1 PrepareOptRoot](1.1-Step-%7C-PrepareOptRoot)
 - [1.2 CreateOdooUser](1.2-Step-%7C-CreateOdooUser)
 - [1.3 SetupLogDir](1.3-Step-%7C-SetupLogDir)
+- [1.3b SetupCacheDir](1.3b-Step-%7C-SetupCacheDir)
 - [1.4 AptPackages (delta)](1.4-Step-%7C-AptPackages-(pattern-delta))
 - [1.5 InstallWkhtmltopdf](1.5-Step-%7C-InstallWkhtmltopdf)
 - [1.6 SetupPostgres](1.6-Step-%7C-SetupPostgres)

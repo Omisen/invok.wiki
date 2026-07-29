@@ -53,6 +53,7 @@ Ogni step registra uno *snapshot* prima di mutare ed espone un *undo*. In ordine
 
 **Step** · [PrepareOptRoot](1.1-Step-%7C-PrepareOptRoot) ·
 [CreateOdooUser](1.2-Step-%7C-CreateOdooUser) · [SetupLogDir](1.3-Step-%7C-SetupLogDir) ·
+[SetupCacheDir](1.3b-Step-%7C-SetupCacheDir) ·
 [AptPackages (delta)](1.4-Step-%7C-AptPackages-(pattern-delta)) ·
 [InstallWkhtmltopdf](1.5-Step-%7C-InstallWkhtmltopdf) · [SetupPostgres](1.6-Step-%7C-SetupPostgres) ·
 [CreateDbRole](1.7-Step-%7C-CreateDbRole) · [CreateDatabase](1.8-Step-%7C-CreateDatabase) ·
