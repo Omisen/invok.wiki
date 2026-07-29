@@ -41,6 +41,7 @@
 - [1.10 CreateVirtualenv](1.10-Step-%7C-CreateVirtualenv)
 - [1.11 InstallPythonRequirements](1.11-Step-%7C-InstallPythonRequirements)
 - [1.12 GenerateConfig](1.12-Step-%7C-GenerateConfig)
+- [1.12b SetupDataDir](1.12b-Step-%7C-SetupDataDir)
 - [1.13 InitializeOdooDatabase](1.13-Step-%7C-InitializeOdooDatabase)
 - [1.14 SetupSystemd](1.14-Step-%7C-SetupSystemd)
 - [1.15 Nginx (5 sotto-step)](1.15-Step-%7C-Nginx-(5-sotto-step))

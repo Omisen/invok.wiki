@@ -36,6 +36,10 @@ Questa singola distinzione ("l'ho creato io?") è ciò che protegge le tue cose.
 Se sul sistema esiste già un database con lo stesso nome, l'installer **non lo cancella mai** durante il
 rollback: potrebbe contenere dati reali. Rimuove solo i database che ha creato lui.
 
+Vale anche per gli **allegati**: il filestore (i file dei documenti caricati in Odoo) di un database
+preesistente non viene rimosso. La cartella la crea l'installer, ma i dati dentro sono tuoi — e per
+cancellare servono entrambe le cose, cartella nostra *e* database nostro.
+
 ### 2. Non scrive dentro dati che c'erano già
 > **Il database esisteva già ma è vuoto?** L'installer **si ferma** invece di scriverci dentro.
 

@@ -59,6 +59,7 @@ Ogni step registra uno *snapshot* prima di mutare ed espone un *undo*. In ordine
 [CloneOdooRepo](1.9-Step-%7C-CloneOdooRepo) · [CreateVirtualenv](1.10-Step-%7C-CreateVirtualenv) ·
 [InstallPythonRequirements](1.11-Step-%7C-InstallPythonRequirements) ·
 [GenerateConfig](1.12-Step-%7C-GenerateConfig) ·
+[SetupDataDir](1.12b-Step-%7C-SetupDataDir) ·
 [InitializeOdooDatabase](1.13-Step-%7C-InitializeOdooDatabase) ·
 [SetupSystemd](1.14-Step-%7C-SetupSystemd) · [Nginx (5 sotto-step)](1.15-Step-%7C-Nginx-(5-sotto-step)) ·
 [WriteControlScript + PatchBashrc](1.16-Step-%7C-WriteControlScript-+-PatchBashrc)
