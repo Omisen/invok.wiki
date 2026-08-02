@@ -3,9 +3,11 @@
 
 ## Prima (prerequisiti)
 
-- [ ] OS: Ubuntu ≥ 22.04 o Debian ≥ 11.
+- [ ] OS: Ubuntu ≥ 22.04 o Debian ≥ 11. Provati in CI fino a **Ubuntu 24.04** e **Debian 12**: su una
+      release più recente l'installazione prosegue, ma con un avviso.
 - [ ] Accesso come **utente normale con `sudo`** (non root diretto).
-- [ ] ≥ 5 GB liberi; porta 8069 libera (80/443 se Nginx).
+- [ ] ≥ 5 GB liberi; porta 8069 libera (80/443 se Nginx — a meno che a tenerle non sia già Nginx,
+      nel qual caso non è un conflitto).
 - [ ] **Password admin robusta** decisa (mai `admin` in produzione).
 - [ ] Se la macchina ha **già** un PostgreSQL o un database importante: nessun problema, l'installer non
       lo tocca — ma leggi **[Il modello di rollback](Modello-di-rollback)** per sapere esattamente cosa
@@ -18,24 +20,35 @@
 ```bash
 ./target/release/odoo-installer --config /percorso/cliente.env --dry-run
 ```
-Non serve `sudo`, non muta niente: mostra **cosa verrebbe fatto** e cosa è già presente. Usalo per
-validare la configurazione del cliente prima di procedere.
+Non muta niente: mostra **cosa verrebbe fatto** e cosa è già presente. Usalo per validare la
+configurazione del cliente prima di procedere. Gira anche senza `sudo`, ma in quel caso alcuni step
+non possono ispezionare il sistema e il piano risulta incompleto — l'installer lo dice. Per il piano
+completo, lancialo con `sudo`.
 
 ## 2. Esecuzione
 
 ```bash
 sudo ./target/release/odoo-installer --config /percorso/cliente.env
 ```
-L'esecuzione è tracciata su **`/opt/odoo/.installer.log`** (fattelo mandare in caso di problemi).
+L'esecuzione è tracciata su **`/var/log/odoo-installer.log`** (fattelo mandare in caso di problemi):
+esiste fin dalla prima installazione e resta anche dopo un eventuale rollback.
+
+Puoi interrompere con **Ctrl-C**: l'installazione si annulla da sé e il sistema torna com'era.
 
 ## 3. Se fallisce
 
 **Non serve intervenire a mano.** Se un passo fallisce, l'installer esegue il **rollback automatico**:
 annulla gli step già eseguiti in ordine inverso e riporta il sistema allo stato iniziale. Le risorse che
 c'erano già (un DB con lo stesso nome, PostgreSQL preinstallato, `/opt/odoo`, il `.bashrc` dell'utente)
-**restano intatte**. Leggi l'errore, correggi la causa (spesso è la config o un prerequisito), e rilancia.
+**restano intatte**. Leggi l'errore, correggi la causa (spesso è la config o un prerequisito), e
+**rilancia**: l'installer riprende da dove si era fermato, con gli **stessi parametri** (con parametri
+diversi si ferma e dice quale campo non coincide).
 
 Casi tipici e cosa significano: **[Verifica e troubleshooting](Verifica-e-troubleshooting)**.
+
+> Se invece l'installazione era **già andata a buon fine**, un rilancio si ferma di proposito: il
+> manifesto di disinstallazione non va sovrascritto. Per reinstallare: `sudo odoo-installer rollback`
+> prima, oppure `--force` (che archivia il manifesto precedente invece di cancellarlo).
 
 ## 4. Verifica finale
 
@@ -50,7 +63,13 @@ Apri `http://<host>:8069` (o via Nginx se configurato) e accedi con la master pa
 - Comando **`odoo`** disponibile per l'utente installatore: `odoo start|stop|restart|status|dev`
   (dopo `source ~/.bashrc`). È volutamente **non globale** (solo per quell'utente).
 - File di config: `/opt/odoo/odoo18.conf` — contiene la master password, permessi `0640 odoo:odoo`.
-- Log dell'installer: `/opt/odoo/.installer.log`.
+- Log dell'installer: `/var/log/odoo-installer.log`.
+- **Come si disinstalla**: `sudo odoo-installer rollback`. Funziona perché il manifesto
+  (`/var/lib/odoo-installer/state.json`) resta sul disco a fine installazione: dice quali artefatti
+  abbiamo creato e quali erano già lì. **Non rimuoverlo** — senza, la rimozione automatica non è più
+  possibile.
+- Se il cliente vuole **HTTPS**: `sudo certbot --nginx -d dominio` dopo l'installazione. L'installer
+  non configura TLS di proposito — certbot riscrive il vhost da sé.
 
 ---
 

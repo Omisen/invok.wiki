@@ -17,6 +17,29 @@ il rollback è provato con test end-to-end.
 I file bash **non sono più nel repo**: sono stati rimossi quando il Rust è diventato la fonte di verità.
 Restano recuperabili dalla storia git e dai tag sopra.
 
+## Dalla 2.1.0 alla 2.2.0
+
+La 2.2.0 nasce da un audit a freddo dell'intero albero. Il tema è uno solo: **la promessa
+«o riesce, o il sistema torna com'era» non era mantenuta in diversi punti** — e nessuno di essi si
+manifestava come un errore.
+
+Le tre cose che un utente nota:
+
+- **Ctrl-C annulla** invece di uccidere il processo. Prima l'installazione restava a metà.
+- **Un'installazione interrotta si riprende**, senza perdere traccia di cosa aveva già creato. E una
+  già completata **non viene più sovrascritta**: il manifesto di disinstallazione era l'unica cosa che
+  rendeva rimovibile un'istanza, e un secondo `sudo odoo-installer` lo distruggeva in silenzio.
+- **`/opt/odoo` sparisce davvero** dopo un rollback. Prima restava, sempre: lock e log vivevano lì
+  dentro e la tenevano occupata, quindi l'undo che doveva rimuoverla non poteva attivarsi mai.
+
+Da qui i tre spostamenti di percorso (manifesto in `/var/lib`, lock in `/run`, log in `/var/log`) e la
+rinomina di `--enable-ssl` in `--open-https-port` — un flag che prometteva TLS senza fornirlo. Il nome
+storico e la chiave `.env` corrispondente continuano a funzionare.
+
+> **Se aggiorni:** il log si è spostato, e rilanciare l'installer su un'istanza già installata ora
+> fallisce di proposito (usa `rollback` o `--force`). Le istanze installate con la 2.1.0 restano
+> disinstallabili: il percorso storico del manifesto continua a essere letto.
+
 ---
 
 Se cerchi come si usa la versione attuale: **[Home](Home)**,

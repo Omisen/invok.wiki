@@ -31,13 +31,21 @@ La cosa che distingue questo installer è **cosa garantisce quando qualcosa va s
 - **[Sicurezza](Sicurezza)** — password admin, checksum wkhtmltopdf, privilegio minimo.
 - **[Storia](Storia)** — l'installer era in bash fino ai tag `v1.x`.
 
+> **Dove vivono le cose.** Il manifesto di disinstallazione è
+> `/var/lib/odoo-installer/state.json`, il log `/var/log/odoo-installer.log`, il lock
+> `/run/odoo-installer.lock` — tutti **fuori** da `/opt/odoo`, che è il perimetro che il rollback
+> deve poter rimuovere per intero.
+
 ---
 
 ## Cosa lo distingue
 
-- **Rollback chirurgico verificato** — provato con test end-to-end, non solo promesso.
+- **Rollback chirurgico verificato** — provato con test end-to-end **e su macchine vere**: la CI di
+  integrazione installa e disinstalla davvero, e controlla che non resti nulla.
 - **Binario unico, senza runtime** — un eseguibile nativo; git/apt/psql/venv restano comandi esterni.
-- **Idempotente** — rileva ciò che esiste già e non lo ricrea.
+- **Riprendibile** — un'installazione interrotta si riprende da dove si era fermata, senza perdere
+  traccia di cosa aveva già creato. Una già completata non viene sovrascritta per sbaglio.
+- **Interrompibile** — Ctrl-C annulla e riporta il sistema com'era, invece di lasciarlo a metà.
 - **Un flusso, due modi** — guidato (interattivo) o non-interattivo (`--config`/flag/CI).
 
 ---

@@ -55,3 +55,30 @@ applicazioni). Non usarlo su macchine dove il cluster è condiviso, se non sei c
 ## Segnalazioni
 
 Vulnerabilità di sicurezza: vedi `SECURITY.md` nel repository.
+
+
+## File temporanei: dove nascono conta quanto come
+
+Ovunque root scriva un file che **un altro utente leggerà**, il file non nasce in una directory
+condivisa. `/tmp` è world-writable, e un nome scritto nel sorgente è noto a chiunque: fra la scrittura
+di root e la lettura dell'utente `odoo` c'è una finestra in cui quel file può essere sostituito. Per i
+requirements di pip significherebbe far installare pacchetti arbitrari nel venv — cioè esecuzione di
+codice come il proprietario del filestore e del database. Non è il caso del symlink (che
+`fs.protected_symlinks` mitiga) ma la sostituzione del **contenuto**, e lì il kernel non aiuta.
+
+| File | Dove nasce | Perché |
+|---|---|---|
+| requirements di pip | `<install_dir>/sandbox` | è di `odoo` e non scrivibile da terzi: il presupposto dell'attacco sparisce. Ed è dentro il perimetro reversibile |
+| tarball dei sorgenti | temp di sistema, **nome casuale**, creato fail-closed | non ha un checksum atteso da opporre a un contenuto sostituito |
+| `.deb` di wkhtmltopdf | temp di sistema, **nome casuale** (estensione `.deb` conservata) | il contenuto è già protetto dal pin TOFU; qui si chiude il punto in cui il file *nasce* |
+
+«Fail-closed» significa `O_CREAT | O_EXCL | O_NOFOLLOW`: se a quel percorso c'è già qualcosa — file,
+directory o symlink — l'operazione fallisce invece di scriverci sopra.
+
+## Il manifesto è una fonte fidata, e viene verificato
+
+`/var/lib/odoo-installer/state.json` guida `rm -rf`, `dropdb` e `userdel`. Prima di consumarlo per un
+rollback reale si verifica che appartenga a **root**, non sia scrivibile da gruppo o altri, e non stia
+in una directory scrivibile da terzi — dove potrebbe essere sostituito senza nemmeno modificarlo. E
+che dichiari il perimetro atteso (`/opt/odoo`, costante non sovrascrivibile): un manifesto che ne
+dichiara un altro non descrive un'installazione fatta da questo programma.

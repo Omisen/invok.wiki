@@ -13,11 +13,22 @@
 Niente stati intermedi sporchi. Se il passo 12 fallisce, i passi 1–11 vengono **annullati**, uno alla
 volta, in ordine inverso.
 
-> **Il limite, detto chiaro.** Il rollback avviene **durante l'esecuzione**: è l'installer stesso che,
-> vedendo fallire un passo, torna indietro. Se invece il processo viene **ucciso brutalmente**
-> (`kill -9`, crash, mancanza di corrente), non fa in tempo a ripulire: gli artefatti a metà restano e
-> vanno rimossi a mano. Riprendere o annullare un'installazione interrotta così, in un'esecuzione
-> successiva, **non è ancora possibile** — è la prossima cosa in lista.
+Il rollback esiste in **tre forme**, con le stesse regole:
+
+| Quando | Cosa succede |
+|---|---|
+| Un passo **fallisce** | l'installer torna indietro da sé, subito |
+| Premi **Ctrl-C** (o arriva un `SIGTERM`) | idem: l'installazione si annulla e il sistema torna com'era. Non devi lanciare nulla |
+| Il processo viene **ucciso** (`kill -9`, mancanza di corrente) | non fa in tempo a ripulire — ma lo stato è sul disco: `sudo odoo-installer rollback` annulla ciò che era stato fatto, anche giorni dopo |
+
+Lo stesso comando serve anche a **disinstallare** un'istanza che funziona: il manifesto resta sul
+disco a fine installazione proprio per questo.
+
+> **Ctrl-C, in dettaglio.** L'effetto avviene fra un passo e il successivo: quello in corso viene
+> portato a termine. Non è una limitazione da nascondere — fermare a metà un `apt` lascerebbe il
+> gestore pacchetti inconsistente, e troncare l'inizializzazione di un database lascerebbe qualcosa di
+> peggio di ciò che si voleva evitare. Un **secondo** Ctrl-C esce subito: lì il sistema resta a metà
+> per tua scelta, e si ripulisce con `sudo odoo-installer rollback`.
 
 ## Come funziona (in breve)
 
@@ -66,13 +77,38 @@ In caso di rollback, ripristina l'originale: i tuoi alias e funzioni restano int
 - **`/opt/odoo` già presente** → non viene rimosso.
 - **Pacchetti di sistema che avevi già** → non vengono disinstallati (solo quelli aggiunti dall'installer).
 
+## Il manifesto: cosa c'è ancora sul sistema
+
+Tutto questo poggia su un file, `/var/lib/odoo-installer/state.json`, che registra per ogni passo se
+l'artefatto **c'era già** o **l'abbiamo creato noi**. È l'unica cosa che rende disinstallabile
+un'istanza mesi dopo: senza, un rollback dovrebbe *indovinare* i nomi — e indovinare qui significa
+rischiare di droppare un database che non abbiamo creato.
+
+Due regole che ne discendono:
+
+- **il manifesto dice cosa c'è *ancora*, non cosa è stato fatto.** Quando un passo viene annullato, il
+  suo record sparisce: se restasse, un rilancio lo salterebbe credendolo già fatto e l'installazione
+  proseguirebbe su artefatti che non esistono più. Se invece l'annullamento **fallisce**, il record
+  resta: è l'unica traccia del residuo da ritentare;
+- **non viene mai sovrascritto in silenzio.** Rilanciare l'installer su un'istanza già installata si
+  ferma di proposito: proseguire riscriverebbe il manifesto con tutto marcato «preesistente», e da lì
+  l'istanza non sarebbe più rimovibile in automatico. Per reinstallare: `rollback` prima, oppure
+  `--force`, che il manifesto precedente lo **archivia** invece di cancellarlo.
+
+Vive **fuori** da `/opt/odoo`, come il log e il lock: quella directory è il perimetro che il rollback
+deve poter rimuovere per intero, e un file lì dentro la terrebbe occupata proprio all'ultimo passo.
+
 ## Vederlo prima: `--dry-run`
 
 ```bash
-./target/release/odoo-installer --config cliente.env --dry-run
+sudo ./target/release/odoo-installer --config cliente.env --dry-run
 ```
-Mostra il piano completo — cosa creerebbe e cosa è già presente — **senza modificare nulla e senza
-`sudo`**. È il modo di guardare cosa farà prima di lasciarlo fare.
+Mostra il piano completo — cosa creerebbe e cosa è già presente — **senza modificare nulla**. È il modo
+di guardare cosa farà prima di lasciarlo fare.
+
+Gira anche senza `sudo`, ma il piano risulta **incompleto**: alcuni passi devono interrogare il sistema
+(lo stato di PostgreSQL, i pacchetti installati) e senza privilegi non ottengono risposta. L'installer
+lo dice prima di stamparlo.
 
 ---
 

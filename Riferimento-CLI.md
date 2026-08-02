@@ -18,14 +18,31 @@ sudo ./target/release/odoo-installer [OPZIONI]
 | `--logfile` | path | — | file di log Odoo; assente → journal/stdout |
 | `--with-nginx` | flag | disattivo | configura Nginx come reverse proxy |
 | `--server-name` | stringa | `_` | `server_name` del vhost Nginx (catch-all di default) |
-| `--enable-ssl` | flag | disattivo | blocco SSL nel vhost + apertura porta 443 |
+| `--open-https-port` | flag | disattivo | apre la 443 sul firewall in vista di TLS. **Non** configura TLS: quello è compito di `certbot --nginx`, che riscrive il vhost da sé. Alias storico: `--enable-ssl` |
 | `--config <FILE>` | path | — | carica un file `.env` (parsing dichiarativo) |
-| `--dry-run` | flag | disattivo | mostra il piano senza mutare nulla (non serve `sudo`) |
+| `--dry-run` | flag | disattivo | mostra il piano senza mutare nulla. Gira anche senza `sudo`, ma senza privilegi alcuni step non possono ispezionare il sistema e il piano risulta incompleto — l'installer lo dice |
 | `--aggressive-rollback` | flag | disattivo | in rollback purga anche pacchetti/PostgreSQL che di norma resterebbero |
+| `--force` | flag | disattivo | installa anche se esiste già un manifesto, **archiviandolo** invece di sovrascriverlo |
 | `--help` | flag | — | messaggio d'aiuto |
+
+Sottocomando `rollback` (alias `uninstall`) — vedi
+**[Disinstallare](Modello-di-rollback)**:
+
+| Flag | Valore | Default | Note |
+|------|--------|---------|------|
+| `--state <FILE>` | path | `/var/lib/odoo-installer/state.json` | manifesto da consumare; se assente, si prova il percorso storico `/opt/odoo/.installer-state.json` |
+| `--dry-run` | flag | disattivo | elenca cosa verrebbe rimosso senza toccare nulla; non serve `sudo` |
+| `--aggressive-rollback` | flag | disattivo | come sopra |
+| `--yes` / `-y` | flag | disattivo | salta la conferma; **obbligatorio** senza terminale |
 
 Note:
 - `ODOO_HOME` è **costante** `/opt/odoo`, non modificabile da CLI.
+- **Rilanciare l'installer** su un'istanza già installata **fallisce**, con un messaggio che indirizza
+  a `rollback` o a `--force`: il manifesto di disinstallazione non viene mai sovrascritto in silenzio.
+  Su un'installazione **interrotta**, invece, il rilancio la **riprende** — servono gli stessi
+  parametri, altrimenti l'installer si ferma e dice quale campo non coincide.
+- **Ctrl-C** annulla l'installazione e riporta il sistema com'era. Un secondo Ctrl-C esce subito
+  (codice 130) e lì la pulizia resta a carico tuo, con `sudo odoo-installer rollback`.
 - **`--admin-passwd admin`**: in interattivo richiede conferma esplicita; in **non-interattivo l'installer
   si ferma** (imposta una password diversa). La password non finisce mai nei log.
 - **`--aggressive-rollback`**: usa con cautela — rimuove più cose in caso di rollback (bootstrap comuni,

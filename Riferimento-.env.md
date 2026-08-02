@@ -23,11 +23,16 @@ bash, che faceva `source` del file (un vettore di code-execution come root).
 | `ODOO_LOGFILE` | `--logfile` | assente → journal/stdout |
 | `WITH_NGINX` | `--with-nginx` | `false` |
 | `NGINX_SERVER_NAME` | `--server-name` | `_` |
-| `NGINX_ENABLE_SSL` | `--enable-ssl` | `false` |
+| `NGINX_OPEN_HTTPS_PORT` | `--open-https-port` | `false` |
+| `NGINX_ENABLE_SSL` | *(nome storico della precedente)* | `false` |
 
 `ODOO_HOME` è **costante** `/opt/odoo`: se presente nel file, viene ignorata con un warning.
 
-Valori booleani (`WITH_NGINX`, `NGINX_ENABLE_SSL`): `true`/`1`/`yes`/`on` = vero.
+Valori booleani (`WITH_NGINX`, `NGINX_OPEN_HTTPS_PORT`): `true`/`1`/`yes`/`on` = vero.
+
+`NGINX_ENABLE_SSL` è il nome con cui la chiave è nata e **continua a funzionare**: vive nei `.env`
+già distribuiti, e romperli per una questione di nomi sarebbe un danno maggiore. Il nome nuovo dice
+cosa fa davvero — apre la 443 sul firewall, **non** configura TLS.
 
 ## Esempio
 
@@ -39,6 +44,7 @@ DB_NAME=odoo
 ODOO_PORT=8069
 WITH_NGINX=true
 NGINX_SERVER_NAME=odoo.example.com
+# NGINX_OPEN_HTTPS_PORT=true                # apre la 443; per TLS usa poi `certbot --nginx`
 # ODOO_ADMIN_PASSWD=una-password-robusta   # NON usare 'admin' in produzione
 ```
 

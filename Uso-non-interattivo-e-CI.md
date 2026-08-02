@@ -47,22 +47,45 @@ Tutti i flag e i default: **[Riferimento CLI](Riferimento-CLI)**.
 
 ## In CI / script
 
-- **Anteprima senza effetti** (non serve root): `--dry-run` esegue solo gli snapshot (read-only) e stampa
-  il piano. Ideale per validare un `.env` in pipeline.
+- **Anteprima senza effetti**: `--dry-run` esegue solo gli snapshot (read-only) e stampa il piano.
+  Ideale per validare un `.env` in pipeline.
   ```bash
   ./target/release/odoo-installer --config configs/production.env --dry-run
   ```
+  Gira anche **senza root**, ma con un limite dichiarato: alcuni snapshot interrogano il sistema
+  passando da `sudo` (stato di PostgreSQL, pacchetti installati), e senza privilegi quelle domande non
+  ottengono risposta. Gli step interessati compaiono come «snapshot non disponibile» e il piano, pur
+  vero, è incompleto. L'installer lo dice prima di stamparlo. Per il piano completo: `sudo … --dry-run`.
 - **Password**: non passare la master password in chiaro negli argomenti in ambienti condivisi; preferisci
   il `.env` protetto o un secret manager. La password non finisce mai nei log.
 - **Nota sicurezza**: in non-interattivo con `admin_passwd=admin` l'installer **si ferma** (la password
   debole richiede una conferma che senza TTY non è possibile). Imposta una password diversa.
-- **Log**: l'esecuzione è tracciata su `/opt/odoo/.installer.log` (utile per il post-mortem in CI).
+- **Log**: l'esecuzione è tracciata su `/var/log/odoo-installer.log` (utile per il post-mortem in CI).
+  Nasce fin dalla **prima** installazione e **sopravvive al rollback**, di proposito: è il resoconto
+  di cosa è successo, e serve soprattutto quando qualcosa è andato storto.
+- **Interruzione**: un `SIGINT`/`SIGTERM` fa **annullare** l'installazione, non la uccide. Da script
+  manda il segnale al solo installer — `sudo pkill -INT -x odoo-installer` — perché un `pkill -f`
+  colpirebbe anche il `sudo` che lo avvolge, e due segnali valgono come «secondo Ctrl-C»: uscita
+  immediata **senza** annullare.
 
-## Idempotenza
+## Rilanciare l'installer
 
-Rilanciare l'installer su un sistema già configurato è sicuro: gli step rilevano ciò che esiste già e
-non lo ricreano. Un DB o un utente preesistente **non** vengono toccati (vedi
-**[Il modello di rollback](Modello-di-rollback)**).
+Dipende da **come** si era conclusa l'esecuzione precedente, e l'installer decide da sé leggendo il
+manifesto:
+
+| Situazione | Cosa succede | Perché |
+|---|---|---|
+| Nessuna installazione registrata | installa | il caso normale |
+| Installazione **interrotta** (fallita, Ctrl-C, spegnimento) | **riprende** da dove si era fermata | gli step già eseguiti non si rifanno, e resta registrato che quegli artefatti sono *nostri* — è ciò che li rende rimovibili anche dopo |
+| Installazione **completata** | **si ferma** (exit ≠ 0), indicando `rollback` o `--force` | proseguire sovrascriverebbe il manifesto di disinstallazione con artefatti tutti marcati «preesistenti», e l'istanza non sarebbe più rimovibile |
+| Parametri **diversi** da quelli registrati | si ferma e dice quale campo non coincide | un manifesto a metà fra due istanze farebbe agire il rollback sugli artefatti sbagliati |
+
+In CI questo significa che **rilanciare non è idempotente per costruzione**: se lo script rilancia
+l'installer aspettandosi successo, con un'istanza già installata otterrà un exit non-zero. Usa
+`--force` (che archivia il manifesto precedente, non lo cancella) oppure `rollback` prima.
+
+Le risorse **preesistenti** restano comunque intoccate in ogni caso — un DB o un utente che c'erano
+già non vengono mai rimossi (vedi **[Il modello di rollback](Modello-di-rollback)**).
 
 ---
 
