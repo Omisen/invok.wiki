@@ -26,7 +26,8 @@ cargo build --release
 ```bash
 ./target/release/odoo-installer --dry-run
 ```
-`--dry-run` mostra il **piano** senza toccare nulla e **non serve `sudo`**. È il modo sicuro per capire
+`--dry-run` mostra il **piano** senza toccare nulla. Gira anche senza `sudo`, ma in quel caso alcuni
+passi non riescono a ispezionare il sistema e il piano è più scarno — l'installer te lo dice. È il modo sicuro per capire
 cosa succederà. Vedi [Verifica e troubleshooting](Verifica-e-troubleshooting).
 
 ## 3. Avvia l'installazione guidata

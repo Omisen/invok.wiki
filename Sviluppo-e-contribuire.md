@@ -12,6 +12,26 @@ cargo fmt --all -- --check
 I test non toccano il sistema reale: le operazioni privilegiate passano da un confine (`SystemOps`) che
 nei test è **mockato**. La CI (`.github/workflows/test.yml`) esegue gli stessi controlli ad ogni push/PR.
 
+### E una CI che installa davvero
+
+I test su mock provano la *logica*, non l'*integrazione* con apt, PostgreSQL e systemd veri.
+`.github/workflows/integration.yml` installa Odoo su runner e container effimeri e verifica che
+`odoo-installer rollback` riporti il sistema pulito. Gira su richiesta e sui rami principali.
+
+Sei scenari, scelti per coprire ciò che i mock non possono vedere:
+
+| Scenario | Cosa verifica |
+|---|---|
+| Ubuntu 22.04 / 24.04 | ciclo di vita completo, seconda installazione rifiutata, sistema pulito dopo il rollback |
+| Debian 11 / 12 (container) | portabilità dei nomi apt e del pin wkhtmltopdf. Non l'avvio del servizio: in un container systemd non è PID 1 |
+| Con Nginx, `ufw` attivo | i cinque step Nginx, in matrice sulle **due nature** del default site (symlink e file regolare) |
+| Utente `odoo` preesistente | la home consegnata a un utente che c'è già, e il rifiuto quando `/opt/odoo` preesiste di root |
+| Ctrl-C reale | un `SIGINT` mandato a metà installazione: l'installer deve annullare da sé |
+
+> Quasi tutti i difetti veri di questo progetto sono stati trovati da una macchina reale, non da una
+> rilettura del codice. Quando aggiungi una zona di comportamento, chiediti **se una qualche
+> esecuzione reale la attraversa**: se la risposta è no, è lì che i difetti sopravvivono.
+
 ## Architettura in due minuti
 
 - **`trait Step`** — ogni passo espone `snapshot` (rileva lo stato preesistente), `run` (muta), `undo`
