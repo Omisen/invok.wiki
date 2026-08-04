@@ -1,4 +1,5 @@
-Installer per **Odoo 16 / 17 / 18 / 19** su Ubuntu ≥ 22.04 e Debian ≥ 11, scritto in **Rust**, con
+Installer per **Odoo 16 / 17 / 18 / 19** su Ubuntu ≥ 22.04, Debian ≥ 11 e Fedora ≥ 40, scritto in
+**Rust**, con
 **rollback transazionale**:
 
 > **O l'installazione riesce completamente, o il sistema torna esattamente com'era prima.**
@@ -29,6 +30,8 @@ La cosa che distingue questo installer è **cosa garantisce quando qualcosa va s
 - **[Cosa fa, step per step](#cosa-fa-step-per-step)** — la sequenza (link sotto).
 - **[Verifica e troubleshooting](Verifica-e-troubleshooting)** — è partito? cosa fare se no.
 - **[Sicurezza](Sicurezza)** — password admin, checksum wkhtmltopdf, privilegio minimo.
+- **[Supporto multi-distribuzione](Supporto-multi-distribuzione)** — Ubuntu, Debian, Fedora: cosa
+  cambia e come lo sappiamo.
 - **[Storia](Storia)** — l'installer era in bash fino ai tag `v1.x`.
 
 > **Dove vivono le cose.** Il manifesto di disinstallazione è
@@ -42,7 +45,10 @@ La cosa che distingue questo installer è **cosa garantisce quando qualcosa va s
 
 - **Rollback chirurgico verificato** — provato con test end-to-end **e su macchine vere**: la CI di
   integrazione installa e disinstalla davvero, e controlla che non resti nulla.
-- **Binario unico, senza runtime** — un eseguibile nativo; git/apt/psql/venv restano comandi esterni.
+- **Binario unico, senza runtime** — un eseguibile nativo; git, il gestore di pacchetti, psql e venv
+  restano comandi esterni.
+- **Multi-distribuzione senza `if` sparsi** — `apt` e `dnf` stanno dietro due confini, e gli step non
+  sanno su quale distribuzione girano → **[Supporto multi-distribuzione](Supporto-multi-distribuzione)**.
 - **Riprendibile** — un'installazione interrotta si riprende da dove si era fermata, senza perdere
   traccia di cosa aveva già creato. Una già completata non viene sovrascritta per sbaglio.
 - **Interrompibile** — Ctrl-C annulla e riporta il sistema com'era, invece di lasciarlo a metà.
@@ -70,7 +76,7 @@ Ogni step registra uno *snapshot* prima di mutare ed espone un *undo*. In ordine
 [GenerateConfig](1.12-Step-%7C-GenerateConfig) ·
 [SetupDataDir](1.12b-Step-%7C-SetupDataDir) ·
 [InitializeOdooDatabase](1.13-Step-%7C-InitializeOdooDatabase) ·
-[SetupSystemd](1.14-Step-%7C-SetupSystemd) · [Nginx (5 sotto-step)](1.15-Step-%7C-Nginx-(5-sotto-step)) ·
+[SetupSystemd](1.14-Step-%7C-SetupSystemd) · [Nginx (6 sotto-step)](1.15-Step-%7C-Nginx-(5-sotto-step)) ·
 [WriteControlScript + PatchBashrc](1.16-Step-%7C-WriteControlScript-+-PatchBashrc)
 
 **Trasversali** · [UI + dry-run](2.-UI-+-dry-run) · [Rollback e2e + hardening](3.-Rollback-e2e-+-hardening)

@@ -33,7 +33,9 @@ sudo cat /var/log/odoo-installer.log
 | Sintomo | Causa | Cosa fare |
 |---------|-------|-----------|
 | *"porta 8069 già in uso"* | un altro processo occupa la porta | libera la porta o usa `--port` diverso |
-| *"sistema operativo non supportato"* | OS diverso da Ubuntu ≥ 22.04 / Debian ≥ 11 | usa un OS supportato |
+| *"sistema operativo non supportato"* | OS fuori da Ubuntu ≥ 22.04 / Debian ≥ 11 / Fedora ≥ 40 | usa un OS supportato |
+| *"il build di gevent è fallito, e questo sistema usa Python 3.x"* | l'interprete è più recente dei pin di Odoo e la distribuzione non ne impacchetta uno coperto | non è l'ambiente di build: serve un Python coperto dai pin, o una versione di Odoo che pinni il tuo — vedi **[Supporto multi-distribuzione](Supporto-multi-distribuzione)** |
+| *"il cluster PostgreSQL di questo sistema è configurato in …"* | un drop-in sposta `PGDATA` altrove: l'installer sa gestire solo il percorso di default | rimuovi il drop-in, o installa su una macchina col PGDATA standard |
 | *"deve essere eseguito come root … via sudo"* | lanciato senza `sudo`, o come root diretto | esegui `sudo ./odoo-installer` da un utente normale |
 | *"il database '…' esisteva già … inizializzazione rifiutata"* | c'è già un DB con quel nome (protezione anti-scrittura) | usa un `--db-name` diverso o un DB vuoto creato dall'installer — vedi [Modello di rollback](Modello-di-rollback) |
 | *"checksum wkhtmltopdf non disponibile … installazione rifiutata"* | i pin checksum non sono popolati | popola i pin — vedi [Sicurezza](Sicurezza) |
@@ -61,7 +63,7 @@ Se preferisci ripartire da zero: `sudo odoo-installer rollback` e poi rilancia, 
 
 L'installazione **si annulla da sé** e il sistema torna com'era: non devi lanciare nulla. L'effetto
 avviene fra uno step e il successivo — quello in corso viene portato a termine, perché fermare a metà
-un `apt` lascerebbe qualcosa di peggio di ciò che si voleva evitare.
+un'installazione di pacchetti a metà lascerebbe qualcosa di peggio di ciò che si voleva evitare.
 
 Un **secondo Ctrl-C esce subito** (codice 130). Lì il sistema resta a metà per tua scelta, e si
 ripulisce con `sudo odoo-installer rollback`.

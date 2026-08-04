@@ -7,8 +7,9 @@
 - [🛠️ Uso non-interattivo e CI](Uso-non-interattivo-e-CI)
 - [📦 Installazione per clienti](Installazione-per-clienti)
 
-**Concetto chiave**
+**Concetti chiave**
 - [Il modello di rollback](Modello-di-rollback)
+- [Supporto multi-distribuzione](Supporto-multi-distribuzione)
 
 **Riferimenti**
 - [Riferimento CLI](Riferimento-CLI)

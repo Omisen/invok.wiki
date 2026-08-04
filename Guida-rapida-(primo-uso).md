@@ -4,7 +4,7 @@
 
 ## Prima di iniziare
 
-- Ubuntu ≥ 22.04 o Debian ≥ 11;
+- Ubuntu ≥ 22.04, Debian ≥ 11 o Fedora ≥ 40;
 - un **utente normale con `sudo`** (non fare login diretto come root);
 - ≥ 5 GB liberi; porta 8069 libera (80/443 se userai Nginx);
 - la toolchain Rust per compilare il binario.

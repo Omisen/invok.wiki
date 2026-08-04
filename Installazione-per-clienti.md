@@ -3,8 +3,10 @@
 
 ## Prima (prerequisiti)
 
-- [ ] OS: Ubuntu ≥ 22.04 o Debian ≥ 11. Provati in CI fino a **Ubuntu 24.04** e **Debian 12**: su una
-      release più recente l'installazione prosegue, ma con un avviso.
+- [ ] OS: Ubuntu ≥ 22.04, Debian ≥ 11 o Fedora ≥ 40. Provati in CI fino a **Ubuntu 24.04**,
+      **Debian 12** e **Fedora 44**: su una release più recente l'installazione prosegue, ma con un
+      avviso. Cosa cambia fra le famiglie:
+      **[Supporto multi-distribuzione](Supporto-multi-distribuzione)**.
 - [ ] Accesso come **utente normale con `sudo`** (non root diretto).
 - [ ] ≥ 5 GB liberi; porta 8069 libera (80/443 se Nginx — a meno che a tenerle non sia già Nginx,
       nel qual caso non è un conflitto).

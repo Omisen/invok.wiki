@@ -40,6 +40,26 @@ storico e la chiave `.env` corrispondente continuano a funzionare.
 > fallisce di proposito (usa `rollback` o `--force`). Le istanze installate con la 2.1.0 restano
 > disinstallabili: il percorso storico del manifesto continua a essere letto.
 
+## Dopo la 2.2.0: la terza famiglia
+
+Fino a qui l'installer sapeva parlare una lingua sola. Il supporto **Fedora** non è stato aggiunto con
+un `if` accanto a ogni comando, ma estraendo **due confini** — «con quali comandi si installa un
+pacchetto e come si chiama qui» e «dove stanno i file, quali concetti esistono, chi governa il
+firewall» — così gli step hanno smesso di sapere su quale distribuzione girano.
+
+Tre cose che si sono scoperte solo eseguendo davvero, e che valgono più della lista dei nomi tradotti:
+
+- su Fedora **il cluster PostgreSQL non esiste** finché non lo si crea, quindi «installare il
+  pacchetto» non basta: inizializzare è una mutazione con un artefatto suo, e come tale va annotata e
+  annullabile;
+- **SELinux nega il proxy** verso Odoo con `nginx -t` valido e reload riuscito: il sintomo è un 502 e
+  nulla nella configurazione lo spiega;
+- da Fedora 43 il `python3` di sistema è **più recente dei pin di Odoo**, e nessun flag di build
+  aggira una wheel che non esiste. Da lì la regola per cui l'installer **sceglie** l'interprete invece
+  di subirlo, installando quello coperto dai pin e rimuovendolo con il rollback.
+
+Il racconto per intero: **[Supporto multi-distribuzione](Supporto-multi-distribuzione)**.
+
 ---
 
 Se cerchi come si usa la versione attuale: **[Home](Home)**,
