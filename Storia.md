@@ -40,7 +40,7 @@ storico e la chiave `.env` corrispondente continuano a funzionare.
 > fallisce di proposito (usa `rollback` o `--force`). Le istanze installate con la 2.1.0 restano
 > disinstallabili: il percorso storico del manifesto continua a essere letto.
 
-## Dopo la 2.2.0: la terza famiglia
+## Dalla 2.2.0 alla 2.3.0: la terza famiglia
 
 Fino a qui l'installer sapeva parlare una lingua sola. Il supporto **Fedora** non è stato aggiunto con
 un `if` accanto a ogni comando, ma estraendo **due confini** — «con quali comandi si installa un
@@ -59,6 +59,10 @@ Tre cose che si sono scoperte solo eseguendo davvero, e che valgono più della l
   di subirlo, installando quello coperto dai pin e rimuovendolo con il rollback.
 
 Il racconto per intero: **[Supporto multi-distribuzione](Supporto-multi-distribuzione)**.
+
+> **Se aggiorni dalla 2.2.0:** nessun flag cambia e nessuna installazione esistente va rifatta. Su
+> Ubuntu e Debian il comportamento è identico; la differenza si vede solo se installi su Fedora, dove
+> prima l'installer si fermava e ora arriva in fondo.
 
 ---
 
