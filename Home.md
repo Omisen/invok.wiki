@@ -35,8 +35,8 @@ La cosa che distingue questo installer è **cosa garantisce quando qualcosa va s
 - **[Storia](Storia)** — l'installer era in bash fino ai tag `v1.x`.
 
 > **Dove vivono le cose.** Il manifesto di disinstallazione è
-> `/var/lib/odoo-installer/state.json`, il log `/var/log/odoo-installer.log`, il lock
-> `/run/odoo-installer.lock` — tutti **fuori** da `/opt/odoo`, che è il perimetro che il rollback
+> `/var/lib/invok/state.json`, il log `/var/log/invok.log`, il lock
+> `/run/invok.lock` — tutti **fuori** da `/opt/odoo`, che è il perimetro che il rollback
 > deve poter rimuovere per intero.
 
 ---

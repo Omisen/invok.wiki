@@ -49,7 +49,7 @@ NGINX_SERVER_NAME=odoo.example.com
 ```
 
 ```bash
-sudo ./target/release/odoo-installer --config configs/production.env
+sudo ./target/release/invok --config configs/production.env
 ```
 
 Un valore da CLI ha la precedenza su quello del `.env`. Vedi

@@ -3,8 +3,8 @@
 L'installer era originariamente scritto in **Bash** (`installer.sh` + moduli `lib/*.sh`, con una suite di
 verifica `check_install.sh`). Quelle versioni sono archiviate ai tag:
 
-- [`v1.0.0`](https://github.com/Omisen/auto-installer-odoo/releases/tag/v1.0.0)
-- [`v1.2.0`](https://github.com/Omisen/auto-installer-odoo/releases/tag/v1.2.0)
+- [`v1.0.0`](https://github.com/Omisen/invok/releases/tag/v1.0.0)
+- [`v1.2.0`](https://github.com/Omisen/invok/releases/tag/v1.2.0)
 
 La versione bash era **idempotente** (rilancia e prosegui) ma non **reversibile** (annulla e pulisci): se
 un passo falliva, poteva lasciare il sistema in uno stato intermedio.
@@ -28,7 +28,7 @@ Le tre cose che un utente nota:
 - **Ctrl-C annulla** invece di uccidere il processo. Prima l'installazione restava a metà.
 - **Un'installazione interrotta si riprende**, senza perdere traccia di cosa aveva già creato. E una
   già completata **non viene più sovrascritta**: il manifesto di disinstallazione era l'unica cosa che
-  rendeva rimovibile un'istanza, e un secondo `sudo odoo-installer` lo distruggeva in silenzio.
+  rendeva rimovibile un'istanza, e un secondo `sudo invok` lo distruggeva in silenzio.
 - **`/opt/odoo` sparisce davvero** dopo un rollback. Prima restava, sempre: lock e log vivevano lì
   dentro e la tenevano occupata, quindi l'undo che doveva rimuoverla non poteva attivarsi mai.
 

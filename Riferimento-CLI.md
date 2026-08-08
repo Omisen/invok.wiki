@@ -1,8 +1,8 @@
-> Ogni flag reale del binario `odoo-installer` (da `src/cli.rs`), con il valore di default. La priorità
+> Ogni flag reale del binario `invok` (da `src/cli.rs`), con il valore di default. La priorità
 > di risoluzione è **CLI → `.env` → prompt interattivo → default**.
 
 ```bash
-sudo ./target/release/odoo-installer [OPZIONI]
+sudo ./target/release/invok [OPZIONI]
 ```
 
 | Flag | Valore | Default | Note |
@@ -30,7 +30,7 @@ Sottocomando `rollback` (alias `uninstall`) — vedi
 
 | Flag | Valore | Default | Note |
 |------|--------|---------|------|
-| `--state <FILE>` | path | `/var/lib/odoo-installer/state.json` | manifesto da consumare; se assente, si prova il percorso storico `/opt/odoo/.installer-state.json` |
+| `--state <FILE>` | path | `/var/lib/invok/state.json` | manifesto da consumare; se assente, si prova il percorso storico `/opt/odoo/.installer-state.json` |
 | `--dry-run` | flag | disattivo | elenca cosa verrebbe rimosso senza toccare nulla; non serve `sudo` |
 | `--aggressive-rollback` | flag | disattivo | come sopra |
 | `--yes` / `-y` | flag | disattivo | salta la conferma; **obbligatorio** senza terminale |
@@ -42,7 +42,7 @@ Note:
   Su un'installazione **interrotta**, invece, il rilancio la **riprende** — servono gli stessi
   parametri, altrimenti l'installer si ferma e dice quale campo non coincide.
 - **Ctrl-C** annulla l'installazione e riporta il sistema com'era. Un secondo Ctrl-C esce subito
-  (codice 130) e lì la pulizia resta a carico tuo, con `sudo odoo-installer rollback`.
+  (codice 130) e lì la pulizia resta a carico tuo, con `sudo invok rollback`.
 - **`--admin-passwd admin`**: in interattivo richiede conferma esplicita; in **non-interattivo l'installer
   si ferma** (imposta una password diversa). La password non finisce mai nei log.
 - **`--aggressive-rollback`**: usa con cautela — rimuove più cose in caso di rollback (bootstrap comuni,

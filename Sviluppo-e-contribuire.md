@@ -17,7 +17,7 @@ nei test è **mockato**. La CI (`.github/workflows/test.yml`) esegue gli stessi 
 I test su mock provano la *logica*, non l'*integrazione* con il gestore di pacchetti, PostgreSQL e
 systemd veri.
 `.github/workflows/integration.yml` installa Odoo su runner e container effimeri e verifica che
-`odoo-installer rollback` riporti il sistema pulito. Gira su richiesta e sui rami principali.
+`invok rollback` riporti il sistema pulito. Gira su richiesta e sui rami principali.
 
 Gli scenari sono scelti per coprire ciò che i mock non possono vedere:
 

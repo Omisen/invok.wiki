@@ -14,7 +14,7 @@
 | Fedora | ≥ 40 | **41** e **44** (container privilegiato con systemd PID 1) |
 
 «Provato» qui ha un significato preciso: la CI di integrazione **installa davvero**, verifica che Odoo
-risponda in HTTP, poi esegue `odoo-installer rollback` e controlla che non resti niente. Le soglie sono
+risponda in HTTP, poi esegue `invok rollback` e controlla che non resti niente. Le soglie sono
 **aperte verso l'alto**: una release più recente viene accettata con un avviso, mai rifiutata — un
 rifiuto senza prova blocca il caso buono, e un'installazione impedita è un danno certo mentre quello
 evitato è ipotetico.

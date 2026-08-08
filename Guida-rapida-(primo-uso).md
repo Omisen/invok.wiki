@@ -18,13 +18,13 @@ source "$HOME/.cargo/env"
 
 # Build
 cargo build --release
-# → target/release/odoo-installer
+# → target/release/invok
 ```
 
 ## 2. (consigliato) Guarda prima cosa farà
 
 ```bash
-./target/release/odoo-installer --dry-run
+./target/release/invok --dry-run
 ```
 `--dry-run` mostra il **piano** senza toccare nulla. Gira anche senza `sudo`, ma in quel caso alcuni
 passi non riescono a ispezionare il sistema e il piano è più scarno — l'installer te lo dice. È il modo sicuro per capire
@@ -33,7 +33,7 @@ cosa succederà. Vedi [Verifica e troubleshooting](Verifica-e-troubleshooting).
 ## 3. Avvia l'installazione guidata
 
 ```bash
-sudo ./target/release/odoo-installer
+sudo ./target/release/invok
 ```
 
 L'installer ti chiede, uno alla volta (premi Invio per accettare il valore suggerito):

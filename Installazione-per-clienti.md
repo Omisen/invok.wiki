@@ -20,7 +20,7 @@
 ## 1. Anteprima (senza toccare nulla)
 
 ```bash
-./target/release/odoo-installer --config /percorso/cliente.env --dry-run
+./target/release/invok --config /percorso/cliente.env --dry-run
 ```
 Non muta niente: mostra **cosa verrebbe fatto** e cosa è già presente. Usalo per validare la
 configurazione del cliente prima di procedere. Gira anche senza `sudo`, ma in quel caso alcuni step
@@ -30,9 +30,9 @@ completo, lancialo con `sudo`.
 ## 2. Esecuzione
 
 ```bash
-sudo ./target/release/odoo-installer --config /percorso/cliente.env
+sudo ./target/release/invok --config /percorso/cliente.env
 ```
-L'esecuzione è tracciata su **`/var/log/odoo-installer.log`** (fattelo mandare in caso di problemi):
+L'esecuzione è tracciata su **`/var/log/invok.log`** (fattelo mandare in caso di problemi):
 esiste fin dalla prima installazione e resta anche dopo un eventuale rollback.
 
 Puoi interrompere con **Ctrl-C**: l'installazione si annulla da sé e il sistema torna com'era.
@@ -49,7 +49,7 @@ diversi si ferma e dice quale campo non coincide).
 Casi tipici e cosa significano: **[Verifica e troubleshooting](Verifica-e-troubleshooting)**.
 
 > Se invece l'installazione era **già andata a buon fine**, un rilancio si ferma di proposito: il
-> manifesto di disinstallazione non va sovrascritto. Per reinstallare: `sudo odoo-installer rollback`
+> manifesto di disinstallazione non va sovrascritto. Per reinstallare: `sudo invok rollback`
 > prima, oppure `--force` (che archivia il manifesto precedente invece di cancellarlo).
 
 ## 4. Verifica finale
@@ -65,9 +65,9 @@ Apri `http://<host>:8069` (o via Nginx se configurato) e accedi con la master pa
 - Comando **`odoo`** disponibile per l'utente installatore: `odoo start|stop|restart|status|dev`
   (dopo `source ~/.bashrc`). È volutamente **non globale** (solo per quell'utente).
 - File di config: `/opt/odoo/odoo18.conf` — contiene la master password, permessi `0640 odoo:odoo`.
-- Log dell'installer: `/var/log/odoo-installer.log`.
-- **Come si disinstalla**: `sudo odoo-installer rollback`. Funziona perché il manifesto
-  (`/var/lib/odoo-installer/state.json`) resta sul disco a fine installazione: dice quali artefatti
+- Log dell'installer: `/var/log/invok.log`.
+- **Come si disinstalla**: `sudo invok rollback`. Funziona perché il manifesto
+  (`/var/lib/invok/state.json`) resta sul disco a fine installazione: dice quali artefatti
   abbiamo creato e quali erano già lì. **Non rimuoverlo** — senza, la rimozione automatica non è più
   possibile.
 - Se il cliente vuole **HTTPS**: `sudo certbot --nginx -d dominio` dopo l'installazione. L'installer

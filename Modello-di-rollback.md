@@ -19,7 +19,7 @@ Il rollback esiste in **tre forme**, con le stesse regole:
 |---|---|
 | Un passo **fallisce** | l'installer torna indietro da sé, subito |
 | Premi **Ctrl-C** (o arriva un `SIGTERM`) | idem: l'installazione si annulla e il sistema torna com'era. Non devi lanciare nulla |
-| Il processo viene **ucciso** (`kill -9`, mancanza di corrente) | non fa in tempo a ripulire — ma lo stato è sul disco: `sudo odoo-installer rollback` annulla ciò che era stato fatto, anche giorni dopo |
+| Il processo viene **ucciso** (`kill -9`, mancanza di corrente) | non fa in tempo a ripulire — ma lo stato è sul disco: `sudo invok rollback` annulla ciò che era stato fatto, anche giorni dopo |
 
 Lo stesso comando serve anche a **disinstallare** un'istanza che funziona: il manifesto resta sul
 disco a fine installazione proprio per questo.
@@ -28,7 +28,7 @@ disco a fine installazione proprio per questo.
 > portato a termine. Non è una limitazione da nascondere — fermare a metà un `apt` lascerebbe il
 > gestore pacchetti inconsistente, e troncare l'inizializzazione di un database lascerebbe qualcosa di
 > peggio di ciò che si voleva evitare. Un **secondo** Ctrl-C esce subito: lì il sistema resta a metà
-> per tua scelta, e si ripulisce con `sudo odoo-installer rollback`.
+> per tua scelta, e si ripulisce con `sudo invok rollback`.
 
 ## Come funziona (in breve)
 
@@ -79,7 +79,7 @@ In caso di rollback, ripristina l'originale: i tuoi alias e funzioni restano int
 
 ## Il manifesto: cosa c'è ancora sul sistema
 
-Tutto questo poggia su un file, `/var/lib/odoo-installer/state.json`, che registra per ogni passo se
+Tutto questo poggia su un file, `/var/lib/invok/state.json`, che registra per ogni passo se
 l'artefatto **c'era già** o **l'abbiamo creato noi**. È l'unica cosa che rende disinstallabile
 un'istanza mesi dopo: senza, un rollback dovrebbe *indovinare* i nomi — e indovinare qui significa
 rischiare di droppare un database che non abbiamo creato.
@@ -101,7 +101,7 @@ deve poter rimuovere per intero, e un file lì dentro la terrebbe occupata propr
 ## Vederlo prima: `--dry-run`
 
 ```bash
-sudo ./target/release/odoo-installer --config cliente.env --dry-run
+sudo ./target/release/invok --config cliente.env --dry-run
 ```
 Mostra il piano completo — cosa creerebbe e cosa è già presente — **senza modificare nulla**. È il modo
 di guardare cosa farà prima di lasciarlo fare.

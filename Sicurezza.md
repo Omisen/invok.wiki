@@ -77,7 +77,7 @@ directory o symlink — l'operazione fallisce invece di scriverci sopra.
 
 ## Il manifesto è una fonte fidata, e viene verificato
 
-`/var/lib/odoo-installer/state.json` guida `rm -rf`, `dropdb` e `userdel`. Prima di consumarlo per un
+`/var/lib/invok/state.json` guida `rm -rf`, `dropdb` e `userdel`. Prima di consumarlo per un
 rollback reale si verifica che appartenga a **root**, non sia scrivibile da gruppo o altri, e non stia
 in una directory scrivibile da terzi — dove potrebbe essere sostituito senza nemmeno modificarlo. E
 che dichiari il perimetro atteso (`/opt/odoo`, costante non sovrascrivibile): un manifesto che ne

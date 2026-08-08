@@ -15,7 +15,7 @@ Un valore passato da CLI/`.env` **non** viene richiesto a prompt.
 ## Con un file `.env`
 
 ```bash
-sudo ./target/release/odoo-installer --config configs/production.env
+sudo ./target/release/invok --config configs/production.env
 ```
 
 Il `.env` è **parsato in modo dichiarativo** (`KEY=VALUE`) — **mai eseguito** come codice (a differenza
@@ -37,10 +37,10 @@ WITH_NGINX=true
 
 ```bash
 # Tutto da CLI
-sudo ./target/release/odoo-installer --version 18 --odoo-user odoo --db-name odoo --port 8069 --with-nginx
+sudo ./target/release/invok --version 18 --odoo-user odoo --db-name odoo --port 8069 --with-nginx
 
 # .env come base + override da CLI
-sudo ./target/release/odoo-installer --config configs/production.env --version 17
+sudo ./target/release/invok --config configs/production.env --version 17
 ```
 
 Tutti i flag e i default: **[Riferimento CLI](Riferimento-CLI)**.
@@ -50,7 +50,7 @@ Tutti i flag e i default: **[Riferimento CLI](Riferimento-CLI)**.
 - **Anteprima senza effetti**: `--dry-run` esegue solo gli snapshot (read-only) e stampa il piano.
   Ideale per validare un `.env` in pipeline.
   ```bash
-  ./target/release/odoo-installer --config configs/production.env --dry-run
+  ./target/release/invok --config configs/production.env --dry-run
   ```
   Gira anche **senza root**, ma con un limite dichiarato: alcuni snapshot interrogano il sistema
   passando da `sudo` (stato di PostgreSQL, pacchetti installati), e senza privilegi quelle domande non
@@ -60,11 +60,11 @@ Tutti i flag e i default: **[Riferimento CLI](Riferimento-CLI)**.
   il `.env` protetto o un secret manager. La password non finisce mai nei log.
 - **Nota sicurezza**: in non-interattivo con `admin_passwd=admin` l'installer **si ferma** (la password
   debole richiede una conferma che senza TTY non è possibile). Imposta una password diversa.
-- **Log**: l'esecuzione è tracciata su `/var/log/odoo-installer.log` (utile per il post-mortem in CI).
+- **Log**: l'esecuzione è tracciata su `/var/log/invok.log` (utile per il post-mortem in CI).
   Nasce fin dalla **prima** installazione e **sopravvive al rollback**, di proposito: è il resoconto
   di cosa è successo, e serve soprattutto quando qualcosa è andato storto.
 - **Interruzione**: un `SIGINT`/`SIGTERM` fa **annullare** l'installazione, non la uccide. Da script
-  manda il segnale al solo installer — `sudo pkill -INT -x odoo-installer` — perché un `pkill -f`
+  manda il segnale al solo installer — `sudo pkill -INT -x invok` — perché un `pkill -f`
   colpirebbe anche il `sudo` che lo avvolge, e due segnali valgono come «secondo Ctrl-C»: uscita
   immediata **senza** annullare.
 
