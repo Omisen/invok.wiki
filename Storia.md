@@ -90,13 +90,10 @@ Fino alla 2.3.0 c'era una strada sola: clonare e compilare. Dalla 3.0.0 le confe
 **tre non richiedono Rust** — `.tar.gz` (musl statico, qualsiasi distro), `.deb`, `.rpm`, tutti con il
 proprio `sha256`, più `cargo install invok` per chi la toolchain ce l'ha già.
 
-Per un breve periodo è esistito anche un **repository `apt`/`dnf` firmato GPG** da aggiungere ai
-sources, per avere gli aggiornamenti con `apt upgrade`. È stato **rimosso**: una chiave da custodire,
-GitHub Pages e un environment protetto sono un costo di manutenzione che il progetto non giustifica.
-Gli aggiornamenti si prendono dalla pagina [Releases](https://github.com/Omisen/invok/releases/latest),
-dove ogni versione resta con i suoi checksum. Chi avesse configurato quel repository può rimuovere
-`/etc/apt/sources.list.d/invok.list` (o `/etc/yum.repos.d/invok.repo`) e la chiave in
-`/etc/apt/keyrings/invok.asc`: il pacchetto già installato continua a funzionare.
+Gli aggiornamenti si prendono dalla pagina
+[Releases](https://github.com/Omisen/invok/releases/latest), dove ogni versione resta con i suoi
+checksum: si aggiorna rifacendo il download. Non c'è un repository `apt`/`dnf` da aggiungere ai
+sorgenti della macchina.
 
 ---
 
