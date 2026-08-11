@@ -73,5 +73,5 @@ ripulisce con `sudo invok rollback`.
 Prima di rieseguire, `--dry-run` mostra cosa farebbe senza toccare nulla:
 
 ```bash
-./target/release/invok --config cliente.env --dry-run
+invok --config cliente.env --dry-run
 ```

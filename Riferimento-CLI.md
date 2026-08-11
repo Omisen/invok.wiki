@@ -2,7 +2,7 @@
 > di risoluzione è **CLI → `.env` → prompt interattivo → default**.
 
 ```bash
-sudo ./target/release/invok [OPZIONI]
+sudo invok [OPZIONI]
 ```
 
 | Flag | Valore | Default | Note |

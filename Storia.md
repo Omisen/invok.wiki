@@ -64,6 +64,40 @@ Il racconto per intero: **[Supporto multi-distribuzione](Supporto-multi-distribu
 > Ubuntu e Debian il comportamento è identico; la differenza si vede solo se installi su Fedora, dove
 > prima l'installer si fermava e ora arriva in fondo.
 
+## Dalla 2.3.0 alla 3.0.0: il nome, e come si arriva al comando
+
+Il progetto si chiamava `odoo-installer`. Dalla **3.0.0** si chiama **Invok**, con l'alias breve
+**`vok`** — un symlink `/usr/bin/vok → /usr/bin/invok` creato dalle confezioni, non un secondo
+programma.
+
+La regola che ha deciso ogni singola occorrenza, e che vale la pena conoscere perché spiega cosa è
+cambiato e cosa no: **«Odoo» esce dagli identificatori, resta negli usi descrittivi.** Fuori dal nome
+del crate, del binario, dei pacchetti e dei percorsi di contabilità (`/var/lib/invok/state.json`,
+`/var/log/invok.log`, `/run/invok.lock`). Dentro, invariati, tutti gli artefatti che *sono* di Odoo:
+`/opt/odoo`, l'utente e il database `odoo`, `odoo.conf`, `odoo18.service`, il comando helper `odoo`.
+Il marchio si difende sull'identità, non sulla menzione: togliere «Odoo» dal testo costerebbe
+ricercabilità senza ridurre l'esposizione.
+
+> **Se aggiorni da una 2.x:** le tue istanze **restano disinstallabili**. Il manifesto di
+> un'installazione fatta con la 2.4.0 vive in `/var/lib/odoo-installer/state.json`, e quel percorso
+> continua a essere **letto** — insieme a quello ancora più vecchio, `/opt/odoo/.installer-state.json`.
+> Smettere di leggerlo non lascerebbe «un'istanza da rimuovere a mano»: lascerebbe un'istanza che
+> nessuno sa più disinstallare senza indovinare i nomi degli artefatti.
+
+### Come si ottiene l'installer
+
+Fino alla 2.3.0 c'era una strada sola: clonare e compilare. Dalla 3.0.0 le confezioni sono quattro, e
+**tre non richiedono Rust** — `.tar.gz` (musl statico, qualsiasi distro), `.deb`, `.rpm`, tutti con il
+proprio `sha256`, più `cargo install invok` per chi la toolchain ce l'ha già.
+
+Per un breve periodo è esistito anche un **repository `apt`/`dnf` firmato GPG** da aggiungere ai
+sources, per avere gli aggiornamenti con `apt upgrade`. È stato **rimosso**: una chiave da custodire,
+GitHub Pages e un environment protetto sono un costo di manutenzione che il progetto non giustifica.
+Gli aggiornamenti si prendono dalla pagina [Releases](https://github.com/Omisen/invok/releases/latest),
+dove ogni versione resta con i suoi checksum. Chi avesse configurato quel repository può rimuovere
+`/etc/apt/sources.list.d/invok.list` (o `/etc/yum.repos.d/invok.repo`) e la chiave in
+`/etc/apt/keyrings/invok.asc`: il pacchetto già installato continua a funzionare.
+
 ---
 
 Se cerchi come si usa la versione attuale: **[Home](Home)**,

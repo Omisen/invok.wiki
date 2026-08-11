@@ -10,6 +10,19 @@ che c'erano già.
 
 ---
 
+## Come si ottiene
+
+Un **binario statico**, nessun runtime da installare prima. Quattro strade: `.tar.gz` (qualsiasi
+distro), `.deb` (Ubuntu/Debian), `.rpm` (Fedora) — tutti dalla pagina
+[Releases](https://github.com/Omisen/invok/releases/latest), ciascuno con il suo `sha256` — oppure
+`cargo install invok` se hai già Rust. Comandi per intero:
+**[README → Installazione rapida](https://github.com/Omisen/invok#-installazione-rapida)**.
+
+Le confezioni `.deb` e `.rpm` depositano il comando `invok` in `/usr/bin` più l'alias breve `vok`, e
+nient'altro: Odoo viene installato **a runtime**, quando lanci il comando.
+
+---
+
 ## Da dove iniziare
 
 | Sei… | Vai a |

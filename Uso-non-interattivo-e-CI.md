@@ -15,16 +15,20 @@ Un valore passato da CLI/`.env` **non** viene richiesto a prompt.
 ## Con un file `.env`
 
 ```bash
-sudo ./target/release/invok --config configs/production.env
+sudo invok --config production.env
 ```
 
 Il `.env` è **parsato in modo dichiarativo** (`KEY=VALUE`) — **mai eseguito** come codice (a differenza
 del `source` della vecchia versione bash). Un valore come `$(...)` resta una stringa letterale. Chiavi,
-tipi e default: **[Riferimento `.env`](Riferimento-.env)**. Esempi pronti in `configs/dev.env` e
-`configs/production.env`.
+tipi e default: **[Riferimento `.env`](Riferimento-.env)**.
+
+> Il `.env` **lo scrivi tu**: il repository non ne spedisce uno pronto, perché contiene la password
+> admin e quella del database, e `configs/*.env` è escluso da git per scelta. Le due eccezioni sono i
+> preset della CI — `configs/ci.env` e `configs/ci-nginx.env`, usa-e-getta per runner effimeri — che
+> valgono come **esempio completo da copiare**.
 
 ```bash
-# configs/production.env
+# production.env
 ODOO_VERSION=18
 ODOO_USER=odoo
 ODOO_PORT=8069
@@ -37,10 +41,10 @@ WITH_NGINX=true
 
 ```bash
 # Tutto da CLI
-sudo ./target/release/invok --version 18 --odoo-user odoo --db-name odoo --port 8069 --with-nginx
+sudo invok --version 18 --odoo-user odoo --db-name odoo --port 8069 --with-nginx
 
 # .env come base + override da CLI
-sudo ./target/release/invok --config configs/production.env --version 17
+sudo invok --config production.env --version 17
 ```
 
 Tutti i flag e i default: **[Riferimento CLI](Riferimento-CLI)**.
@@ -50,7 +54,7 @@ Tutti i flag e i default: **[Riferimento CLI](Riferimento-CLI)**.
 - **Anteprima senza effetti**: `--dry-run` esegue solo gli snapshot (read-only) e stampa il piano.
   Ideale per validare un `.env` in pipeline.
   ```bash
-  ./target/release/invok --config configs/production.env --dry-run
+  invok --config production.env --dry-run
   ```
   Gira anche **senza root**, ma con un limite dichiarato: alcuni snapshot interrogano il sistema
   passando da `sudo` (stato di PostgreSQL, pacchetti installati), e senza privilegi quelle domande non

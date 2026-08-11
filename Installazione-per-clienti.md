@@ -17,10 +17,22 @@
 - [ ] Se userai wkhtmltopdf: verifica che i **pin checksum** siano popolati (vedi [Sicurezza](Sicurezza)),
       altrimenti l'installazione si fermerà per sicurezza.
 
+## 0. Portare `invok` sulla macchina
+
+Sulla macchina di un cliente si installa la **confezione**, non si compila: `.deb` per Ubuntu/Debian,
+`.rpm` per Fedora, entrambi con il loro `.sha256` da verificare **prima** di installare. Depositano il
+solo comando `invok` in `/usr/bin` (più l'alias `vok`) — nessun servizio, nessun utente, nessuna
+dipendenza: Odoo lo installa il comando, a runtime, quando lo lanci.
+
+Comandi per intero e checksum: [README → Installazione rapida](https://github.com/Omisen/invok#-installazione-rapida).
+
+> Se la macchina non deve restare con l'installer installato, usa il `.tar.gz` **musl**: è lo stesso
+> eseguibile, lo lanci dove l'hai scompattato e alla fine lo cancelli.
+
 ## 1. Anteprima (senza toccare nulla)
 
 ```bash
-./target/release/invok --config /percorso/cliente.env --dry-run
+invok --config /percorso/cliente.env --dry-run
 ```
 Non muta niente: mostra **cosa verrebbe fatto** e cosa è già presente. Usalo per validare la
 configurazione del cliente prima di procedere. Gira anche senza `sudo`, ma in quel caso alcuni step
@@ -30,7 +42,7 @@ completo, lancialo con `sudo`.
 ## 2. Esecuzione
 
 ```bash
-sudo ./target/release/invok --config /percorso/cliente.env
+sudo invok --config /percorso/cliente.env
 ```
 L'esecuzione è tracciata su **`/var/log/invok.log`** (fattelo mandare in caso di problemi):
 esiste fin dalla prima installazione e resta anche dopo un eventuale rollback.

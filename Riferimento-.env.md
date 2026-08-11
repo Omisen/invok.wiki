@@ -37,7 +37,7 @@ cosa fa davvero — apre la 443 sul firewall, **non** configura TLS.
 ## Esempio
 
 ```bash
-# configs/production.env
+# production.env
 ODOO_VERSION=18
 ODOO_USER=odoo
 DB_NAME=odoo
@@ -49,7 +49,7 @@ NGINX_SERVER_NAME=odoo.example.com
 ```
 
 ```bash
-sudo ./target/release/invok --config configs/production.env
+sudo invok --config production.env
 ```
 
 Un valore da CLI ha la precedenza su quello del `.env`. Vedi

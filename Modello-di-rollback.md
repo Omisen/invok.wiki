@@ -101,7 +101,7 @@ deve poter rimuovere per intero, e un file lì dentro la terrebbe occupata propr
 ## Vederlo prima: `--dry-run`
 
 ```bash
-sudo ./target/release/invok --config cliente.env --dry-run
+sudo invok --config cliente.env --dry-run
 ```
 Mostra il piano completo — cosa creerebbe e cosa è già presente — **senza modificare nulla**. È il modo
 di guardare cosa farà prima di lasciarlo fare.
