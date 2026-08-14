@@ -2,39 +2,39 @@
 
 [Home](Home)
 
-**Inizia da qui**
-- [🌱 Guida rapida (primo uso)](Guida-rapida-(primo-uso))
-- [🛠️ Uso non-interattivo e CI](Uso-non-interattivo-e-CI)
-- [📦 Installazione per clienti](Installazione-per-clienti)
+**Start here**
+- [🌱 Quick start](Quick-start)
+- [🛠️ Non-interactive use and CI](Non-interactive-use-and-CI)
+- [📦 Customer installations](Customer-installations)
 
-**Concetti chiave**
-- [Il modello di rollback](Modello-di-rollback)
-- [Supporto multi-distribuzione](Supporto-multi-distribuzione)
+**Key concepts**
+- [The rollback model](Rollback-model)
+- [Multi-distribution support](Multi-distribution-support)
 
-**Riferimenti**
-- [Riferimento CLI](Riferimento-CLI)
-- [Riferimento .env](Riferimento-.env)
-- [Verifica e troubleshooting](Verifica-e-troubleshooting)
-- [Sicurezza](Sicurezza)
+**References**
+- [CLI reference](CLI-reference)
+- [`.env` file reference](Env-file-reference)
+- [Verification and troubleshooting](Verification-and-troubleshooting)
+- [Security](Security)
 
-**Per sviluppatori**
-- [Sviluppo e contribuire](Sviluppo-e-contribuire)
-- [Storia](Storia)
+**For developers**
+- [Development and contributing](Development-and-contributing)
+- [History](History)
 
 ---
 
-**Dettaglio tecnico — come funziona dentro**
+**Technical detail — how it works inside**
 
-- [0. Motore](0.-Motore-%7C-trait-Step,-PreState,-rollback)
-- [0.1 Config](0.1-Config-%7C-CLI,-.env-dichiarativo,-cascata)
-- [1. Checks](1.-Checks-%7C-Controlli-prerequisiti-(sudo,-OS,-porte,-disco))
+- [0. Engine](0.-Engine-%7C-Step-trait,-PreState,-rollback)
+- [0.1 Config](0.1-Config-%7C-CLI,-declarative-.env,-cascade)
+- [1. Checks](1.-Checks-%7C-Preflight-checks-(sudo,-OS,-ports,-disk))
 
-*Step:*
+*Steps:*
 - [1.1 PrepareOptRoot](1.1-Step-%7C-PrepareOptRoot)
 - [1.2 CreateOdooUser](1.2-Step-%7C-CreateOdooUser)
 - [1.3 SetupLogDir](1.3-Step-%7C-SetupLogDir)
 - [1.3b SetupCacheDir](1.3b-Step-%7C-SetupCacheDir)
-- [1.4 AptPackages (delta)](1.4-Step-%7C-AptPackages-(pattern-delta))
+- [1.4 AptPackages (delta)](1.4-Step-%7C-AptPackages-(delta-pattern))
 - [1.5 InstallWkhtmltopdf](1.5-Step-%7C-InstallWkhtmltopdf)
 - [1.6 SetupPostgres](1.6-Step-%7C-SetupPostgres)
 - [1.7 CreateDbRole](1.7-Step-%7C-CreateDbRole)
@@ -46,9 +46,9 @@
 - [1.12b SetupDataDir](1.12b-Step-%7C-SetupDataDir)
 - [1.13 InitializeOdooDatabase](1.13-Step-%7C-InitializeOdooDatabase)
 - [1.14 SetupSystemd](1.14-Step-%7C-SetupSystemd)
-- [1.15 Nginx (5 sotto-step)](1.15-Step-%7C-Nginx-(5-sotto-step))
+- [1.15 Nginx (6 sub-steps)](1.15-Step-%7C-Nginx-(6-sub-steps))
 - [1.16 WriteControlScript + PatchBashrc](1.16-Step-%7C-WriteControlScript-+-PatchBashrc)
 
-*Trasversali:*
+*Cross-cutting:*
 - [2. UI + dry-run](2.-UI-+-dry-run)
 - [3. Rollback e2e + hardening](3.-Rollback-e2e-+-hardening)

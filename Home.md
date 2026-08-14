@@ -1,87 +1,86 @@
-Installer per **Odoo 16 / 17 / 18 / 19** su Ubuntu ≥ 22.04, Debian ≥ 11 e Fedora ≥ 40, scritto in
-**Rust**, con
-**rollback transazionale**:
+Installer for **Odoo 16 / 17 / 18 / 19** on Ubuntu ≥ 22.04, Debian ≥ 11 and Fedora ≥ 40, written in
+**Rust**, with **transactional rollback**:
 
-> **O l'installazione riesce completamente, o il sistema torna esattamente com'era prima.**
+> **Either the installation succeeds completely, or the system goes back to exactly what it was.**
 
-Configura utente di sistema, dipendenze, PostgreSQL, sorgenti Odoo, virtualenv, config, servizio systemd
-e (opzionale) Nginx — e se un passo fallisce, annulla tutto ciò che ha fatto senza toccare le risorse
-che c'erano già.
-
----
-
-## Come si ottiene
-
-Un **binario statico**, nessun runtime da installare prima. Quattro strade: `.tar.gz` (qualsiasi
-distro), `.deb` (Ubuntu/Debian), `.rpm` (Fedora) — tutti dalla pagina
-[Releases](https://github.com/Omisen/invok/releases/latest), ciascuno con il suo `sha256` — oppure
-`cargo install invok` se hai già Rust. Comandi per intero:
-**[README → Installazione rapida](https://github.com/Omisen/invok#-installazione-rapida)**.
-
-Le confezioni `.deb` e `.rpm` depositano il comando `invok` in `/usr/bin` più l'alias breve `vok`, e
-nient'altro: Odoo viene installato **a runtime**, quando lanci il comando.
+It sets up the system user, dependencies, PostgreSQL, the Odoo sources, a virtualenv, the config file,
+a systemd service and (optionally) Nginx — and if a step fails, it undoes everything it did without
+touching the resources that were already there.
 
 ---
 
-## Da dove iniziare
+## How to get it
 
-| Sei… | Vai a |
-|------|-------|
-| 🌱 **Nuovo / stagista, primo uso** | **[Guida rapida (primo uso)](Guida-rapida-(primo-uso))** |
-| 🛠️ **Sviluppatore / CI** | **[Uso non-interattivo e CI](Uso-non-interattivo-e-CI)** · **[Sviluppo e contribuire](Sviluppo-e-contribuire)** |
-| 📦 **Installazione per un cliente** | **[Installazione per clienti](Installazione-per-clienti)** |
+A **static binary**, with no runtime to install first. Four routes: `.tar.gz` (any distro), `.deb`
+(Ubuntu/Debian), `.rpm` (Fedora) — all from the
+[Releases](https://github.com/Omisen/invok/releases/latest) page, each with its `sha256` — or
+`cargo install invok` if you already have Rust. Full commands:
+**[README → Install](https://github.com/Omisen/invok#install)**.
 
-La cosa che distingue questo installer è **cosa garantisce quando qualcosa va storto** →
-**[Il modello di rollback](Modello-di-rollback)**.
-
----
-
-## Riferimenti rapidi
-
-- **[Riferimento CLI](Riferimento-CLI)** — ogni flag, con default.
-- **[Riferimento `.env`](Riferimento-.env)** — chiavi di configurazione.
-- **[Cosa fa, step per step](#cosa-fa-step-per-step)** — la sequenza (link sotto).
-- **[Verifica e troubleshooting](Verifica-e-troubleshooting)** — è partito? cosa fare se no.
-- **[Sicurezza](Sicurezza)** — password admin, checksum wkhtmltopdf, privilegio minimo.
-- **[Supporto multi-distribuzione](Supporto-multi-distribuzione)** — Ubuntu, Debian, Fedora: cosa
-  cambia e come lo sappiamo.
-- **[Storia](Storia)** — l'installer era in bash fino ai tag `v1.x`.
-
-> **Dove vivono le cose.** Il manifesto di disinstallazione è
-> `/var/lib/invok/state.json`, il log `/var/log/invok.log`, il lock
-> `/run/invok.lock` — tutti **fuori** da `/opt/odoo`, che è il perimetro che il rollback
-> deve poter rimuovere per intero.
+The `.deb` and `.rpm` packages drop the `invok` command into `/usr/bin` plus the short alias `vok`, and
+nothing else: Odoo itself is installed **at runtime**, when you run the command.
 
 ---
 
-## Cosa lo distingue
+## Where to start
 
-- **Rollback chirurgico verificato** — provato con test end-to-end **e su macchine vere**: la CI di
-  integrazione installa e disinstalla davvero, e controlla che non resti nulla.
-- **Binario unico, senza runtime** — un eseguibile nativo; git, il gestore di pacchetti, psql e venv
-  restano comandi esterni.
-- **Multi-distribuzione senza `if` sparsi** — `apt` e `dnf` stanno dietro due confini, e gli step non
-  sanno su quale distribuzione girano → **[Supporto multi-distribuzione](Supporto-multi-distribuzione)**.
-- **Riprendibile** — un'installazione interrotta si riprende da dove si era fermata, senza perdere
-  traccia di cosa aveva già creato. Una già completata non viene sovrascritta per sbaglio.
-- **Interrompibile** — Ctrl-C annulla e riporta il sistema com'era, invece di lasciarlo a metà.
-- **Un flusso, due modi** — guidato (interattivo) o non-interattivo (`--config`/flag/CI).
+| You are… | Go to |
+|---|---|
+| 🌱 **New here, first run** | **[Quick start](Quick-start)** |
+| 🛠️ **Developer / CI** | **[Non-interactive use and CI](Non-interactive-use-and-CI)** · **[Development and contributing](Development-and-contributing)** |
+| 📦 **Installing for a customer** | **[Customer installations](Customer-installations)** |
+
+What sets this installer apart is **what it guarantees when something goes wrong** →
+**[The rollback model](Rollback-model)**.
 
 ---
 
-<a id="cosa-fa-step-per-step"></a>
-## Cosa fa, step per step (dettaglio tecnico)
+## Quick references
 
-Ogni step registra uno *snapshot* prima di mutare ed espone un *undo*. In ordine di esecuzione:
+- **[CLI reference](CLI-reference)** — every flag, with its default.
+- **[`.env` file reference](Env-file-reference)** — configuration keys.
+- **[What it does, step by step](#step-by-step)** — the sequence (links below).
+- **[Verification and troubleshooting](Verification-and-troubleshooting)** — did it start? what if not.
+- **[Security](Security)** — admin password, wkhtmltopdf checksums, least privilege.
+- **[Multi-distribution support](Multi-distribution-support)** — Ubuntu, Debian, Fedora: what differs,
+  and how we know.
+- **[History](History)** — the installer was Bash up to the `v1.x` tags.
 
-**Fondamenta** · [Motore (trait Step, PreState, rollback)](0.-Motore-%7C-trait-Step,-PreState,-rollback) ·
-[Config (CLI, .env, cascata)](0.1-Config-%7C-CLI,-.env-dichiarativo,-cascata) ·
-[Preflight checks](1.-Checks-%7C-Controlli-prerequisiti-(sudo,-OS,-porte,-disco))
+> **Where things live.** The uninstall manifest is `/var/lib/invok/state.json`, the log
+> `/var/log/invok.log`, the lock `/run/invok.lock` — all **outside** `/opt/odoo`, which is the
+> perimeter the rollback must be able to remove whole.
 
-**Step** · [PrepareOptRoot](1.1-Step-%7C-PrepareOptRoot) ·
+---
+
+## What sets it apart
+
+- **Surgical, verified rollback** — proven by end-to-end tests **and on real machines**: the
+  integration CI really installs and uninstalls, and checks that nothing is left behind.
+- **One binary, no runtime** — a native executable; git, the package manager, psql and venv stay
+  external commands.
+- **Multi-distribution with no scattered `if`s** — `apt` and `dnf` sit behind two boundaries, and no
+  step knows which distribution it runs on → **[Multi-distribution support](Multi-distribution-support)**.
+- **Resumable** — an interrupted installation picks up where it stopped, without losing track of what
+  it had already created. A completed one is never silently overwritten.
+- **Interruptible** — Ctrl-C rolls back and restores the system instead of leaving it half-done.
+- **One flow, two modes** — guided (interactive) or non-interactive (`--config`/flags/CI).
+
+---
+
+<a id="step-by-step"></a>
+## What it does, step by step (technical detail)
+
+Every step records a *snapshot* before mutating and exposes an *undo*. In execution order — 25 steps,
+of which the six Nginx ones only run with `--with-nginx`:
+
+**Foundations** · [Engine (Step trait, PreState, rollback)](0.-Engine-%7C-Step-trait,-PreState,-rollback) ·
+[Config (CLI, .env, cascade)](0.1-Config-%7C-CLI,-declarative-.env,-cascade) ·
+[Preflight checks](1.-Checks-%7C-Preflight-checks-(sudo,-OS,-ports,-disk))
+
+**Steps** · [PrepareOptRoot](1.1-Step-%7C-PrepareOptRoot) ·
 [CreateOdooUser](1.2-Step-%7C-CreateOdooUser) · [SetupLogDir](1.3-Step-%7C-SetupLogDir) ·
 [SetupCacheDir](1.3b-Step-%7C-SetupCacheDir) ·
-[AptPackages (delta)](1.4-Step-%7C-AptPackages-(pattern-delta)) ·
+[AptPackages (delta)](1.4-Step-%7C-AptPackages-(delta-pattern)) ·
 [InstallWkhtmltopdf](1.5-Step-%7C-InstallWkhtmltopdf) · [SetupPostgres](1.6-Step-%7C-SetupPostgres) ·
 [CreateDbRole](1.7-Step-%7C-CreateDbRole) · [CreateDatabase](1.8-Step-%7C-CreateDatabase) ·
 [CloneOdooRepo](1.9-Step-%7C-CloneOdooRepo) · [CreateVirtualenv](1.10-Step-%7C-CreateVirtualenv) ·
@@ -89,7 +88,8 @@ Ogni step registra uno *snapshot* prima di mutare ed espone un *undo*. In ordine
 [GenerateConfig](1.12-Step-%7C-GenerateConfig) ·
 [SetupDataDir](1.12b-Step-%7C-SetupDataDir) ·
 [InitializeOdooDatabase](1.13-Step-%7C-InitializeOdooDatabase) ·
-[SetupSystemd](1.14-Step-%7C-SetupSystemd) · [Nginx (6 sotto-step)](1.15-Step-%7C-Nginx-(5-sotto-step)) ·
+[SetupSystemd](1.14-Step-%7C-SetupSystemd) · [Nginx (6 sub-steps)](1.15-Step-%7C-Nginx-(6-sub-steps)) ·
 [WriteControlScript + PatchBashrc](1.16-Step-%7C-WriteControlScript-+-PatchBashrc)
 
-**Trasversali** · [UI + dry-run](2.-UI-+-dry-run) · [Rollback e2e + hardening](3.-Rollback-e2e-+-hardening)
+**Cross-cutting** · [UI + dry-run](2.-UI-+-dry-run) ·
+[End-to-end rollback + hardening](3.-Rollback-e2e-+-hardening)
