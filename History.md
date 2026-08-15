@@ -95,6 +95,55 @@ Updates come from the [Releases](https://github.com/Omisen/invok/releases/latest
 version stays with its checksums: you update by downloading again. There is no `apt`/`dnf` repository
 to add to the machine's sources.
 
+## From 3.0.0 to 3.1.0: more than one Odoo per machine
+
+Until 3.0.0 the installer assumed it was alone: every artifact it created was named after the Odoo
+version, so two installations of the *same* version collided on the user, the role, the database, the
+unit and the config file. From **3.1.0** an installation can be **named**, and the name qualifies
+everything it owns.
+
+```bash
+sudo invok --instance cliente-x --port 8169
+sudo invok list
+sudo invok rollback --instance cliente-x
+sudo invok rollback --all
+```
+
+Three things are worth knowing beyond the commands.
+
+**The unnamed instance did not move.** Whoever does not ask for an instance must not notice that
+instances exist: every path, unit, user and manifest keeps the name it has had since the first
+release. That is not politeness towards old installations — it is what keeps them findable,
+resumable and removable.
+
+**A second instance adds no package, and removing it purges none.** The system dependencies, the
+PostgreSQL cluster, wkhtmltopdf, nginx and `/opt/odoo` itself belong to whichever instance created
+them. Removing one while another is installed leaves them in place and says so; that instance's
+manifest is kept as the record of who owns them, so the last removal can still take them away.
+`--all` does the two passes in the right order.
+
+**Ports come in pairs.** Odoo's longpolling worker needs a second port, and it used to be the literal
+`8072` in the template — so two instances wrote the same number and fought over one socket the moment
+both ran with more than one worker. It is now derived from `--port`, persisted, and checked against
+the *other manifests*: a port an instance has recorded is refused even when nothing is listening on
+it, which with the default configuration is exactly the case.
+
+### Also in 3.1.0
+
+Three defects that predate this work and were found by running it, not by reading:
+
+- **the network timeout killed the shell, not the worker.** These commands run through `sudo`, so
+  killing the child left `git` alive holding the pipes, and the timeout error — already decided — was
+  never reported: an installation stuck for seven minutes with not one line of log, indistinguishable
+  from having no timeout at all;
+- **the tarball fallback could never succeed.** It was downloaded into `/tmp` and handed to the `odoo`
+  user, and creating somebody else's file in a sticky world-writable directory is refused by the
+  kernel, root included. Nobody had noticed because a fallback only runs when the clone has already
+  failed;
+- **a step that failed halfway was not undone.** It had usually created something already — the clone
+  makes its directories before going to the network — and that stayed on disk, which kept `/opt/odoo`
+  alive through the rollback and made every later run find it “pre-existing”.
+
 ---
 
 Looking for how to use the current version: **[Home](Home)**, **[Quick start](Quick-start)**,

@@ -77,16 +77,32 @@ journalctl -u odoo18 -n 50 --no-pager
 
 Open `http://<host>:8069` (or through Nginx if configured) and log in with the master password.
 
+## A second customer on the same machine
+
+If the machine already carries an installation, do **not** re-run the installer plainly: it would stop,
+because without a name it means the one that is already there. Name the new one, and give it a port:
+
+```bash
+sudo invok --instance cliente-x --port 8169
+```
+
+Everything that instance owns is qualified by that name — user, role, database, unit, directory,
+config, filestore — so the two share nothing but the machine, the packages and the PostgreSQL
+cluster. `sudo invok list` shows what a machine carries, and each instance is removed on its own with
+`sudo invok rollback --instance cliente-x`. Detail: **[More than one instance](Multiple-instances)**.
+
 ## Handover to the customer
 
 - The **`odoo`** command is available to the installing user: `odoo start|stop|restart|status|dev`
   (after `source ~/.bashrc`). It is deliberately **not global** — only for that user.
-- Config file: `/opt/odoo/odoo18.conf` — it holds the master password, permissions `0640 odoo:odoo`.
+- Config file: `/opt/odoo/odoo18/odoo18.conf` — it holds the master password, permissions
+  `0640 odoo:odoo`. For a named instance, `/opt/odoo/odoo-<name>/odoo-<name>.conf`.
 - Installer log: `/var/log/invok.log`.
-- **How to uninstall**: `sudo invok rollback`. It works because the manifest
-  (`/var/lib/invok/state.json`) stays on disk after a successful installation: it says which artifacts
-  we created and which were already there. **Do not remove it** — without it, automatic removal is no
-  longer possible.
+- **How to uninstall**: `sudo invok rollback` (or `--instance <name>` when the machine carries more
+  than one). It works because the manifest (`/var/lib/invok/state.json`, or
+  `/var/lib/invok/instances/<name>.json`) stays on disk after a successful installation: it says which
+  artifacts we created and which were already there. **Do not remove it** — without it, automatic
+  removal is no longer possible.
 - If the customer wants **HTTPS**: `sudo certbot --nginx -d domain` after the installation. The
   installer does not configure TLS on purpose — certbot rewrites the vhost itself.
 

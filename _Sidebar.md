@@ -9,6 +9,7 @@
 
 **Key concepts**
 - [The rollback model](Rollback-model)
+- [More than one instance](Multiple-instances)
 - [Multi-distribution support](Multi-distribution-support)
 
 **References**

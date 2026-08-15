@@ -13,12 +13,14 @@ file — a code-execution vector running as root.
 | Key | CLI equivalent | Default |
 |---|---|---|
 | `ODOO_VERSION` | `--version` | `18.0` |
-| `ODOO_USER` | `--odoo-user` | `odoo` |
+| `ODOO_INSTANCE` | `--instance` | absent → the historical, unnamed instance |
+| `ODOO_USER` | `--odoo-user` | `odoo`, or `odoo-<instance>` |
 | `DB_USER` | `--db-user` | = `ODOO_USER` |
 | `DB_PASSWORD` | `--db-password` | empty → peer auth |
 | `ODOO_PORT` | `--port` | `8069` |
-| `DB_NAME` | `--db-name` | `odoo` |
-| `ODOO_INSTALL_DIR` | `--install-dir` | `/opt/odoo/odoo<N>` |
+| `ODOO_GEVENT_PORT` | `--gevent-port` | `ODOO_PORT` + 3 (so `8072`) |
+| `DB_NAME` | `--db-name` | `odoo`, or `odoo-<instance>` |
+| `ODOO_INSTALL_DIR` | `--install-dir` | `/opt/odoo/odoo<N>`, or `/opt/odoo/odoo-<instance>` |
 | `ODOO_ADMIN_PASSWD` | `--admin-passwd` | `admin` (discouraged) |
 | `ODOO_LOGFILE` | `--logfile` | absent → journal/stdout |
 | `WITH_NGINX` | `--with-nginx` | `false` |
@@ -27,6 +29,23 @@ file — a code-execution vector running as root.
 | `NGINX_ENABLE_SSL` | *(legacy name of the previous key)* | `false` |
 
 `ODOO_HOME` is the **constant** `/opt/odoo`: if present in the file it is ignored, with a warning.
+
+**A `.env` for a named instance should name as little as possible.** `ODOO_USER`, `DB_USER`,
+`DB_NAME` and `ODOO_INSTALL_DIR` are **derived** from `ODOO_INSTANCE`, and in the cascade an explicit
+value beats a derived one — so a file that spells them out gives a second instance the *first* one's
+user, role and database, silently and without complaint. Name the instance and the port, and let the
+rest follow:
+
+```bash
+# cliente-x.env
+ODOO_VERSION=18
+ODOO_INSTANCE=cliente-x
+ODOO_PORT=8169                        # ODOO_GEVENT_PORT follows at 8172
+ODOO_ADMIN_PASSWD=a-strong-password
+```
+
+The same trap has its own guard in the test suite, on the configuration the CI uses for exactly this
+scenario.
 
 Boolean values (`WITH_NGINX`, `NGINX_OPEN_HTTPS_PORT`): `true`/`1`/`yes`/`on` mean true.
 

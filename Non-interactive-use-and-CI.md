@@ -84,12 +84,19 @@ the manifest:
 |---|---|---|
 | No installation registered | installs | the normal case |
 | Installation **interrupted** (failed, Ctrl-C, power loss) | **resumes** where it stopped | steps already executed are not redone, and the record that those artifacts are *ours* is preserved — which is what keeps them removable later |
-| Installation **completed** | **stops** (exit ≠ 0), pointing at `rollback` or `--force` | going ahead would overwrite the uninstall manifest with artifacts all marked “pre-existing”, and the instance would no longer be removable |
+| Installation **completed** | **stops** (exit ≠ 0), naming the three ways on: `--instance` to add a second one beside it, `rollback` to remove it, `--force` to install over it | going ahead would overwrite the uninstall manifest with artifacts all marked “pre-existing”, and the instance would no longer be removable |
 | Parameters **differ** from the registered ones | stops and says which field does not match | a manifest straddling two instances would make the rollback act on the wrong artifacts |
 
 In CI this means **re-running is not idempotent by construction**: if your script re-runs the installer
 expecting success, an already-installed instance gives it a non-zero exit. Use `--force` (which
-archives the previous manifest rather than deleting it), or `rollback` first.
+archives the previous manifest rather than deleting it), or `rollback` first — or, if what you
+actually want is a *second* installation, name it with `--instance`.
+
+> **A `.env` for a named instance must name as little as possible.** `ODOO_USER`, `DB_USER`, `DB_NAME`
+> and `ODOO_INSTALL_DIR` are **derived** from the instance, and an explicit value beats a derived one:
+> a file that spells them out gives the second instance the *first* one's user, role and database,
+> silently. Name the instance and the port, and let the rest follow. See
+> [More than one instance](Multiple-instances).
 
 **Pre-existing** resources are left untouched in every case — a DB or a user that was already there is
 never removed (see **[The rollback model](Rollback-model)**).

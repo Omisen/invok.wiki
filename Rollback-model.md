@@ -17,12 +17,13 @@ The rollback comes in **three forms**, with the same rules:
 
 | When | What happens |
 |---|---|
-| A step **fails** | the installer walks itself back, immediately |
+| A step **fails** | the installer walks itself back, immediately — the failing step included: a `run` that stops halfway has usually already created something, and leaving it out would leave that on disk |
 | You press **Ctrl-C** (or a `SIGTERM` arrives) | the same: the installation undoes itself and the system returns to what it was. You have nothing to run |
 | The process is **killed** (`kill -9`, power cut) | there is no time to clean up — but the state is on disk: `sudo invok rollback` undoes what had been done, even days later |
 
 The same command also **uninstalls** a working instance: that is precisely why the manifest stays on
-disk after a successful installation.
+disk after a successful installation. With more than one instance installed it **lists them and
+stops** rather than guess which one you meant — see below.
 
 > **Ctrl-C, in detail.** It takes effect between one step and the next: the one in progress is carried
 > to completion. That is not a limitation being hidden — stopping an `apt` halfway would leave the
@@ -97,11 +98,47 @@ Two rules follow from that:
   the only trace of the leftover to retry;
 - **it is never silently overwritten.** Re-running the installer on an already-installed instance stops
   on purpose: going ahead would rewrite the manifest with everything marked “pre-existing”, and from
-  there the instance could no longer be removed automatically. To reinstall: `rollback` first, or
-  `--force`, which **archives** the previous manifest instead of deleting it.
+  there the instance could no longer be removed automatically. The message names the three ways on —
+  `--instance <name> --port <free port>` to add a second installation **beside** this one, `rollback`
+  to remove it, `--force` to install over it (which **archives** the previous manifest instead of
+  deleting it).
 
 It lives **outside** `/opt/odoo`, like the log and the lock: that directory is the perimeter the
 rollback must be able to remove whole, and a file inside would keep it occupied at the very last step.
+
+## More than one instance: what belongs to whom
+
+One manifest per instance, so each is undone on its own. But some artifacts are **shared by
+construction** — `/opt/odoo`, the system packages, the PostgreSQL cluster, wkhtmltopdf, the nginx
+installation and its firewall rule — and they belong to whichever instance created them. Removing
+that instance while another is running would take the ground out from under it.
+
+So the rollback asks one more question before each undo: **is another manifest still using this?**
+The count is *derived* from the manifests, never kept in a second register that could drift.
+
+- **shared, and somebody else is installed** → the undo does not run, and the report says
+  `Shared with the instances still installed (…): left in place`;
+- **partly shared** — the step that owns both `/opt/odoo` and this instance's own home — → it does
+  its own half and leaves the rest;
+- **its own** → removed, exactly as always.
+
+The instance's manifest is then **kept**, holding only the shared records: a *tombstone*, the record
+of who owns what the others are standing on. `invok list` shows it as `shared only`, and the last
+removal can still take those artifacts away.
+
+```bash
+sudo invok rollback --instance cliente-x   # that one, and only it
+sudo invok rollback --all                  # every instance, in the right order
+```
+
+`--all` runs **two passes** — each instance's own artifacts first, then what they had in common — and
+that ordering is the reason it exists as a flag rather than a loop you write yourself: otherwise the
+last `userdel` would depend on the order a directory happens to be read in.
+
+One detail worth knowing, because it touches a directory you may have chosen the permissions of: a
+**named** instance whose user cannot walk through `/opt/odoo` — the case when the historical instance
+owns it as `0750` — has that directory widened by exactly one bit (`o+x`: walk through, still not
+list). It is recorded like any other artifact, and put back when no named instance needs it any more.
 
 ## Seeing it first: `--dry-run`
 

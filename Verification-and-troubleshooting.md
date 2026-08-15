@@ -1,5 +1,15 @@
 > How to check that Odoo came up, and what the most common errors mean.
 
+## What is installed here
+
+```bash
+sudo invok list
+```
+
+The instances this machine carries, their state, database and directory, and the manifest each one
+lives in. It needs root: the manifests are `0600 root`, and a listing that silently came up empty for
+lack of privileges would be worse than a refusal.
+
 ## Verification
 
 ```bash

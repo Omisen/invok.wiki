@@ -33,6 +33,9 @@ nothing else: Odoo itself is installed **at runtime**, when you run the command.
 What sets this installer apart is **what it guarantees when something goes wrong** →
 **[The rollback model](Rollback-model)**.
 
+Running **more than one Odoo on the same machine** — a second customer, a version to try beside the
+one in production — is one command and one name → **[More than one instance](Multiple-instances)**.
+
 ---
 
 ## Quick references
@@ -42,6 +45,7 @@ What sets this installer apart is **what it guarantees when something goes wrong
 - **[What it does, step by step](#step-by-step)** — the sequence (links below).
 - **[Verification and troubleshooting](Verification-and-troubleshooting)** — did it start? what if not.
 - **[Security](Security)** — admin password, wkhtmltopdf checksums, least privilege.
+- **[More than one instance](Multiple-instances)** — naming, ports, what is shared, how to remove one.
 - **[Multi-distribution support](Multi-distribution-support)** — Ubuntu, Debian, Fedora: what differs,
   and how we know.
 - **[History](History)** — the installer was Bash up to the `v1.x` tags.

@@ -69,5 +69,9 @@ Open `http://<server-ip>:8069`. Details and common problems in
 
 ---
 
+> Already have an Odoo installed by invok on this machine? Re-running does **not** add a second one:
+> name it — `sudo invok --instance cliente-x --port 8169`. See
+> [More than one instance](Multiple-instances).
+
 > Tip: for your first time, try it on a throwaway VM or container. Thanks to the rollback nothing is
 > left behind if it goes wrong, but while learning it is handy to be able to start from scratch.
