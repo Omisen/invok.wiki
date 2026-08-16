@@ -126,6 +126,18 @@ The instance's manifest is then **kept**, holding only the shared records: a *to
 of who owns what the others are standing on. `invok list` shows it as `shared only`, and the last
 removal can still take those artifacts away.
 
+> **Since 3.2.0 the same rule governs the rollback that runs when an installation fails halfway**,
+> and not only the `rollback` command. It matters in one narrow case, and only there: an instance
+> that **created** the shared artifacts is interrupted, a second instance is installed beside it, and
+> the first is then resumed and fails. Everywhere else the question does not arise — an instance
+> added to a machine that already has one finds those artifacts pre-existing, so its undos are no-ops
+> anyway. There the ownership record is truthful, which is exactly why it alone protected nothing:
+> the failing installation would have removed `/opt/odoo`, the packages and the cluster from under a
+> running instance.
+>
+> Two rollbacks with different opinions about what is safe to remove would be a difference nobody can
+> see until it costs somebody an instance.
+
 ```bash
 sudo invok rollback --instance cliente-x   # that one, and only it
 sudo invok rollback --all                  # every instance, in the right order

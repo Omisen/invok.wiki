@@ -102,7 +102,16 @@ finds them already there, touches none of them, and adds **no package at all**.
 One consequence you may see on disk: if the first instance owns `/opt/odoo` as `0750`, a named
 instance's user cannot walk through it to reach its own home. The installer widens it by exactly one
 bit — `o+x`: walk through, still not list — records that it did, and puts it back when no named
-instance needs it any more.
+instance needs it any more. When it keeps the bit because somebody still needs it, the rollback
+**says so**, naming the mode it is holding and who needs it; before 3.2.0 it kept it silently, and a
+changed permission with nothing to attribute it to is worse than the permission itself.
+
+There is one case where the bit outlives everybody, and it is declared rather than fixed: with **two**
+named instances, if the one that widened is removed first, the second has no mode to put back — it
+found the root already traversable. `invok rollback --all` still restores it, because the widener's
+manifest is kept as the record. Removing named instances one at a time on a machine that keeps the
+historical one leaves `o+x` behind: one *traversal* bit on a directory whose contents stay `0750`,
+which exposes nothing — you cannot list it, and you cannot read what you had no right to.
 
 ## Seeing what is installed
 

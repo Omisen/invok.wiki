@@ -7,6 +7,11 @@ It sets up the system user, dependencies, PostgreSQL, the Odoo sources, a virtua
 a systemd service and (optionally) Nginx — and if a step fails, it undoes everything it did without
 touching the resources that were already there.
 
+> One exception to the four versions, and it is upstream's: **Odoo 16 does not install on Fedora
+> >= 41**, whose Python 3.13 no `gevent` pin of that release covers. 17, 18 and 19 do, and Odoo 16 on
+> Ubuntu or Debian is unaffected. The reasoning is in
+> [Multi-distribution support](Multi-distribution-support).
+
 ---
 
 ## How to get it

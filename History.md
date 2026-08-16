@@ -144,6 +144,50 @@ Three defects that predate this work and were found by running it, not by readin
   makes its directories before going to the network — and that stayed on disk, which kept `/opt/odoo`
   alive through the rollback and made every later run find it “pre-existing”.
 
+## From 3.1.0 to 3.2.0: the versions the README had always promised
+
+Nothing new to type. This release is about a promise made on the first page since the beginning —
+**Odoo 16, 17, 18 and 19** — that nothing had ever checked: every CI configuration installed 18.0, so
+three of the four were accepted by the command line and run by **nobody**. It came back from a
+customer's machine: Odoo 16 did not install.
+
+**The cause was ours, not Odoo's.** The installer put setuptools into the virtualenv without an upper
+bound, which means whatever exists today — and setuptools 82 **removed `pkg_resources`**, which Odoo
+16 imports on its first line. On Ubuntu 22.04 the virtualenv already ships a setuptools that has it:
+the installer was replacing a working one with a broken one. The bound now sits below the release
+that started *warning* about the module, not merely below the one that dropped it — that warning
+would otherwise appear twice at every Odoo 16 start, in a version too old to silence it.
+
+**The other three already worked.** Running all four end to end showed 17, 18 and 19 installing,
+serving over HTTP and rolling back cleanly on a first attempt. They were not broken; they were
+unverified — which is a different problem with the same cure. Each of the four now has a CI job that
+installs it and removes it again, and a test refuses to let the command line accept a version no job
+covers.
+
+**One combination is declared instead of promised.** Odoo 16 does not install on Fedora ≥ 41: its
+newest `gevent` pin predates Python 3.13, which is where every current Fedora lands. That is
+upstream's shape, and rather than fail obscurely the installer now **names the interpreter** and
+prints the pins that version declares. Details in
+[Multi-distribution support](Multi-distribution-support).
+
+### Also in 3.2.0
+
+Repairs found by running the thing, none of which changes how you use it:
+
+- **an interrupted installation no longer takes its neighbours down with it.** The rollback that runs
+  when an installation fails *halfway* did not know the shared-artifact rule the uninstall command
+  has known since 3.1.0. It matters in one narrow case, and only there: an instance that **created**
+  `/opt/odoo`, the packages and the cluster, was interrupted, had a second instance installed beside
+  it, and then failed on being resumed. It would have removed them from under a running instance;
+- **a permission kept on purpose now says so.** Adding a named instance to a machine widens
+  `/opt/odoo` by one traversal bit, and that bit legitimately stays while somebody still needs to
+  walk through it. It stayed **silently**, so an administrator who removed an instance found a
+  changed permission with nothing anywhere to attribute it to;
+- **the diagnosis that existed for a failure was silent on that very failure.** The message
+  explaining a `gevent` build failure only appeared for a Python *newer* than the ones tested — and
+  the case it was written for happens on exactly the newest tested one. Three hundred lines of
+  compiler output and no explanation.
+
 ---
 
 Looking for how to use the current version: **[Home](Home)**, **[Quick start](Quick-start)**,
