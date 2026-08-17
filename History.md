@@ -164,11 +164,15 @@ unverified — which is a different problem with the same cure. Each of the four
 installs it and removes it again, and a test refuses to let the command line accept a version no job
 covers.
 
-**One combination is declared instead of promised.** Odoo 16 does not install on Fedora ≥ 41: its
+**One combination was declared instead of promised.** Odoo 16 did not install on Fedora ≥ 41: its
 newest `gevent` pin predates Python 3.13, which is where every current Fedora lands. That is
-upstream's shape, and rather than fail obscurely the installer now **names the interpreter** and
-prints the pins that version declares. Details in
-[Multi-distribution support](Multi-distribution-support).
+upstream's shape, and rather than fail obscurely the installer **names the interpreter** and prints
+the pins that version declares.
+
+> Superseded in **3.3.0**, which made the ceiling depend on the Odoo version instead of being one
+> number for all of them: Odoo 16 on Fedora now builds its venv on `python3.12`. The line is kept
+> here because it was true of 3.2.0, and this page records what each release was. Details in
+> [Multi-distribution support](Multi-distribution-support).
 
 ### Also in 3.2.0
 

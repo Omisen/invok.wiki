@@ -7,9 +7,10 @@ It sets up the system user, dependencies, PostgreSQL, the Odoo sources, a virtua
 a systemd service and (optionally) Nginx — and if a step fails, it undoes everything it did without
 touching the resources that were already there.
 
-> One exception to the four versions, and it is upstream's: **Odoo 16 does not install on Fedora
-> >= 41**, whose Python 3.13 no `gevent` pin of that release covers. 17, 18 and 19 do, and Odoo 16 on
-> Ubuntu or Debian is unaffected. The reasoning is in
+> All four versions install on all three families. **Odoo 16 on Fedora gets an interpreter of its
+> own** — Python 3.12, installed for the occasion and removed by the rollback — because its newest
+> `gevent` pin stops covering anything above 3.12. The ceiling is therefore per Odoo version rather
+> than one number for all of them. The reasoning is in
 > [Multi-distribution support](Multi-distribution-support).
 
 ---

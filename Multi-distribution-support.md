@@ -118,28 +118,40 @@ On Debian and Ubuntu nothing changes: the base repositories have one Python and 
 If one day it were not, the installer **does not refuse**: it warns at preflight, and if pip fails to
 build it says the cause is the Python version — not the build environment, not a missing package.
 
-### The one combination that does not work: Odoo 16 on Fedora
+### The combination that needed an interpreter of its own: Odoo 16 on Fedora
 
-Every current Fedora ends up building the venv on **Python 3.13** — as the system interpreter (41,
-42) or as the one the installer picks (>= 43). Odoo 16 has **no pin for 3.13**: its newest `gevent`
-line is written for `python_version >= '3.12'` and selects `gevent==24.2.1`, released before 3.13
-existed and with no wheel for it. pip therefore compiles from source, and the C that an older Cython
-generated does not survive 3.13's headers — the build dies on `_PyLong_AsByteArray`, whose signature
-changed in that release.
+Every current Fedora would otherwise build the venv on **Python 3.13** — as the system interpreter
+(41, 42) or as the newest one within the ceiling (>= 43). Odoo 16 has **no pin for 3.13**: its newest
+`gevent` line is written for `python_version >= '3.12'` **and stops there, with nothing above it**,
+so it keeps selecting `gevent==24.2.1` — released before 3.13 existed, and with no wheel for it. pip
+would compile from source, and the C an older Cython generates does not survive 3.13's headers: the
+build dies on `_PyLong_AsByteArray`, whose signature changed in that release.
 
-Odoo **17, 18 and 19** pin `gevent==24.11.1` for `>= '3.13'`, which does ship a wheel. They install
-normally, and a CI job installs and rolls back each of them on `fedora:41`.
+Odoo **17, 18 and 19** pin `gevent==24.11.1` for `>= '3.13'`, which ships a wheel.
 
-This is upstream's shape rather than a limitation of the installer — and the installer does not
-pretend otherwise: the failure **names the interpreter** and prints the `gevent`/`greenlet` lines
-that Odoo version declares, so the cause is readable instead of buried in the compiler's output.
+So the ceiling is **per Odoo version**, not one number for all of them: `newest_tested_python` reads
+3.12 for 16 and 3.13 for the rest, and `choose_python` takes it from there. On Fedora that means
+`python3.12` — packaged by 41 through 44 — is installed for the occasion, the venv is built on it,
+and the rollback takes it back with the rest of the delta. On Ubuntu and Debian nothing changes:
+their system Python is already below both ceilings, so the exception never fires.
 
-**Odoo 16 on Ubuntu and Debian is unaffected** — both are exercised in CI.
+The number is a **measurement, not a judgement about age**: 16 is the only branch whose newest
+`gevent` bracket has no upper bound, which is why it is the only one with an exception. It is read
+from Odoo's own file, and the command to redo it is in the doc-comment:
 
-Making it work is not out of reach, and it is written down rather than forgotten: Fedora packages
-`python3.12`, for which Odoo 16 *does* have a wheel. What is missing is that the interpreter is
-chosen at preflight, before the sources — and their `requirements.txt` — have been cloned. Doing
-that properly is a design question, not a switch.
+```bash
+curl -fsSL https://raw.githubusercontent.com/odoo/odoo/16.0/requirements.txt | grep -E '^gevent'
+```
+
+Proven on a real Fedora 44 before the entry was added to CI: venv on 3.12.13, `gevent 24.2.1`
+installed **from a wheel**, the service up and answering HTTP 200, and a rollback that removed
+`python3.12` and `python3.12-devel` along with everything else, leaving the system interpreter at
+3.14.6 untouched. A CI job then installs and rolls back Odoo 16 on `fedora:41`, and a test refuses to
+let a version with its own ceiling exist without such a job — a ceiling nobody executes is a promise.
+
+If a combination ever does fall outside the pins, the installer still **does not refuse**: it warns
+at preflight, and if pip fails it names the interpreter and prints the `gevent`/`greenlet` lines that
+Odoo version declares, so the cause is readable instead of buried in the compiler's output.
 
 Everything downstream of the virtualenv knows nothing about this choice: the systemd unit, the control
 script and the database initialisation all go through `<venv>/bin/python3`, which the venv creates under
