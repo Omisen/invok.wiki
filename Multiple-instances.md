@@ -8,7 +8,7 @@
 ## An instance is created by **naming** it
 
 ```bash
-sudo invok                                     # the historical installation
+sudo invok                                     # the form asks for the name, first
 sudo invok --instance cliente-x --port 8169    # a second one, beside it
 ```
 
@@ -16,8 +16,30 @@ Re-running the installer does **not** add an instance. Without a name it targets
 already registered on the machine and stops rather than overwrite it — the message names the three
 ways on, and adding a second instance is the first of them.
 
-In a `.env` file the same choice is `ODOO_INSTANCE`. The interactive prompt never asks for it: an
-instance is an explicit decision, not something you arrive at by pressing Enter.
+There are now **three** places a name can come from, in this order: `--instance` on the command line,
+the interactive form, and `ODOO_INSTANCE` in a `.env`. The form asks:
+
+```
+? Instance name (empty = the historical instance)
+  a second Odoo beside an existing one needs a name; leave empty for the first
+```
+
+Leaving it empty is a real answer — it means the historical instance, and it does not fall back to
+the `.env`; whoever is at the terminal has the last word. An instance is still an explicit decision:
+you have to type a name for one to exist.
+
+**It is the first question, and that is the feature rather than a matter of tidiness.** The form
+always fills in the user, the database and the port, even when the answer is the suggested default,
+and those answers outrank the names the installer would otherwise derive from the instance. Asked at
+the end — where the flow would naturally put it — a named second instance would have taken the first
+one's user, database and port: a collision on all three, produced by the very question meant to make
+a second instance easy. Asked first, the suggestions below it move with the name: `odoo-cliente-x`
+for the user and the database, `/opt/odoo/odoo-cliente-x` for the sources.
+
+The port is **not** proposed, and that is deliberate: a free one cannot be known before the manifests
+are read, which needs root, which would have to happen before the form. If the port collides, the
+preflight refuses — reading it from the other manifests rather than probing the socket — and names
+the other instance and which of the two ports clashed.
 
 The name is validated against the **intersection of the five grammars it ends up in** — a systemd
 unit, a path, a PostgreSQL identifier, an nginx `server_name`, a Unix user:

@@ -46,8 +46,11 @@ Subcommand `rollback` (alias `uninstall`) — see **[The rollback model](Rollbac
 Notes:
 
 - `ODOO_HOME` is the **constant** `/opt/odoo` and cannot be changed from the CLI.
-- **An instance is created by naming it**, on the command line or with `ODOO_INSTANCE` in a `.env`.
-  The interactive prompt never asks for it, and re-running the installer does not add one.
+- **An instance is created by naming it**, from three places in this order: `--instance`, the
+  interactive form — which asks for it **first**, with an empty default meaning the historical
+  instance — and `ODOO_INSTANCE` in a `.env`. Re-running the installer does not add one by itself.
+  The question comes first because the answers below it are named after it: asked at the end, a
+  second instance would inherit the first one's user, database and port.
 - **Re-running the installer** on an already-installed instance **fails**, with a message naming the
   three ways on — `--instance <name> --port <free port>` to add a second one beside it, `rollback` to
   remove this one, `--force` to install over it: the uninstall manifest is never silently
