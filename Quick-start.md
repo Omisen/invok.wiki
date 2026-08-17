@@ -12,15 +12,15 @@ Nothing else: the installer is **a static binary** — neither Python nor Rust i
 
 ## 1. Get the command
 
-The shortest way on Ubuntu or Debian — replace `3.2.0` with the latest version on
+The shortest way on Ubuntu or Debian — replace `3.3.0` with the latest version on
 [Releases](https://github.com/Omisen/invok/releases/latest):
 
 ```bash
-curl -fsSL -O https://github.com/Omisen/invok/releases/download/v3.2.0/invok_3.2.0-1_amd64.deb
-sudo apt install ./invok_3.2.0-1_amd64.deb
+curl -fsSL -O https://github.com/Omisen/invok/releases/download/v3.3.0/invok_3.3.0-1_amd64.deb
+sudo apt install ./invok_3.3.0-1_amd64.deb
 ```
 
-On Fedora it is the same binary in the other wrapper (`invok-3.2.0-1.x86_64.rpm`, with
+On Fedora it is the same binary in the other wrapper (`invok-3.3.0-1.x86_64.rpm`, with
 `sudo dnf install ./...`). If you would rather install nothing, download the **musl** `.tar.gz` and run
 it where you unpacked it; if you already have Rust, `cargo install invok`.
 

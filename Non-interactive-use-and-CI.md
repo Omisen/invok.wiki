@@ -8,10 +8,16 @@ parameters yourself. With no TTY the prompts are **skipped** and the `CLI → .e
 used. Priority:
 
 ```
-1. CLI argument   →   2. .env file (--config)   →   3. interactive prompt   →   4. default
+1. CLI argument   →   2. interactive prompt   →   3. .env file (--config)   →   4. default
 ```
 
-A value passed on the CLI or in the `.env` is **never** asked for at a prompt.
+Only a value passed on the **CLI** is never asked for at a prompt. A value in the `.env` *is* offered
+— as the prompt's suggested default — so on a TTY you see it and can change it, and what you answer
+wins. That is why the prompt sits above the file: a person at the terminal is deciding now, the file
+was written earlier.
+
+With **no TTY** none of that happens: the prompts are skipped entirely and the cascade is
+`CLI → .env → default`, which is the case that matters for CI and for `--config` in a script.
 
 ## With a `.env` file
 

@@ -192,6 +192,55 @@ Repairs found by running the thing, none of which changes how you use it:
   the case it was written for happens on exactly the newest tested one. Three hundred lines of
   compiler output and no explanation.
 
+## From 3.2.0 to 3.3.0: the helper stops being the risky part
+
+Two releases had made more than one Odoo per machine possible; this one makes it **comfortable**, and
+fixes the one thing that could bite a customer without anybody noticing.
+
+**Leaving `dev` no longer leaves an instance down.** `dev` stops the service, opens a shell as the
+instance's user, and used to leave it stopped — saying so, in a line read only by whoever was still
+watching the screen. Now it puts the service back the way it found it. You are asked first, and the
+answer you get by pressing Enter is always *"as it was"*: an instance that was serving comes back up,
+one you had deliberately switched off stays off. Close the window or kill the session and the same
+rule is applied without asking, which is the case the behaviour exists for.
+
+> Proving that on a real machine found a defect none of the tests could see: with the terminal gone,
+> the restore's own first `echo` failed — the pty is closed — and under `set -e` that ended the shell
+> *before* it reached the service. The recovery path was being defeated by its own report, in
+> precisely the scenario it was written for. It is an undo, and an undo carries on.
+
+**Three verbs can name another instance.** `status`, `logs` and `dev` take an instance, so you can go
+from `list` to what you meant without first remembering somebody else's helper name:
+
+```bash
+odoo list                 # what is here, what is up, what drives each
+odoo status cliente-x
+odoo logs cliente-x 500
+odoo dev cliente-x        # a shell as its user, to reach its files
+```
+
+**`start`, `stop` and `restart` do not**, and that is a choice rather than an omission: looking at
+somebody else's instance is not the hazard, starting it is. To act on a named instance you use its
+own helper, which `list` tells you. For the same reason `dev cliente-x` opens a shell without
+stopping that service — and says so, since its port stays busy.
+
+**The interactive form asks which instance this is**, first, with an empty default that means the
+historical one. Until now an instance could only be created with `--instance` or `ODOO_INSTANCE`, so
+whoever sat at the terminal learned that a second Odoo was possible from a refusal, after the fact.
+It is the first question because everything below it is named after it: asked at the end, a named
+second instance would have inherited the first one's user, database and port.
+
+**Odoo 16 installs on Fedora.** It did not, and the reason was upstream: its newest `gevent` pin is
+written for Python `>= 3.12` with nothing above it, so past 3.12 pip kept selecting a release whose
+newest wheel is `cp312` and had to compile. The ceiling the installer applies is now **per Odoo
+version** — 3.12 for 16, 3.13 for the rest — so on Fedora it installs `python3.12` for the occasion,
+builds the venv on it, and the rollback takes it back with everything else. Ubuntu and Debian are
+unaffected: their system Python was already below both.
+
+> This removes a **declared limitation**: the README, the package's own page and two wiki pages said
+> the combination did not work. A CI job now installs and rolls it back on `fedora:41`, and a test
+> refuses to let a version with a ceiling of its own exist without such a job.
+
 ---
 
 Looking for how to use the current version: **[Home](Home)**, **[Quick start](Quick-start)**,
